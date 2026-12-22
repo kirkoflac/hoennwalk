@@ -13,6 +13,7 @@ import { randomInt } from 'node:crypto';
 
 export const MAX_LINE = 65536; // longest accepted line, in characters
 export const IDLE_MS = 120_000; // a connection that sends nothing for this long is closed
+export const SEAT_SILENT_MS = 4_000; // a seat not heard for this long goes back to the player who names it (players send twice a second)
 export const MAX_ROOMS = 1000; // rooms held at once
 export const ROOM_TTL_MS = 24 * 3600_000; // how long a room with no connected seat is kept for its players to come back
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I
@@ -24,6 +25,7 @@ export const MAX_FRAME = 48 * 1024; // and 48 KB a frame (the encoded line)
 // 0 turns a limit off. A loopback address (127.x, ::1) is exempt from the per-address limits unless exemptLoopback is false.
 export const LIMITS = {
   maxRoomsPerIp: 5, // rooms one address may hold at once (a room counts for the address that created it)
+  roomSpareMs: 10 * 60_000, // at that cap, the address's oldest room with nobody in it for this long and nothing waiting makes way for the new one
   maxConnsPerIp: 30, // connections one address may hold at once (two players of a room behind one router, their viewers and phones fit)
   maxMsgPerSec: 400, // messages a connection may send a second, sustained (a burst of twice that is allowed): the game sends a few small lines per frame
   roomIdleMs: 30 * 60_000, // a room whose seats are all connected but where no game message has gone for this long is closed (pings do not count)
@@ -39,6 +41,22 @@ export const LIMITS = {
 };
 
 /**
+ * What the per-address limits count: an IPv4 address as it is; an IPv6 one by its /64, the part one home or server holds whole
+ * (otherwise each new address inside it would start with fresh limits).
+ * @param {string|undefined} addr a socket's remoteAddress
+ * @returns {string}
+ */
+export function addressKey(addr) {
+  const a = String(addr ?? '').replace(/^::ffff:/, '').replace(/%.*$/, '');
+  if (!a.includes(':') || a === '::1') return a;
+  const [head, tail] = a.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const all = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return all.slice(0, 4).join(':') + '::/64';
+}
+
+/**
  * Creates the relay. Nothing listens until the caller runs `server.listen(...)`.
  * @param {object} [opts]
  * @param {(line: string) => void} [opts.log] receives one line per event (never an address or a room code in the stats line).
@@ -52,11 +70,11 @@ export const LIMITS = {
  * Any key of LIMITS can also be passed to override it (0 turns a limit off).
  * @returns {{server: import('node:net').Server, rooms: Map, stats: object, report: () => void}}
  */
-export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = IDLE_MS, maxLine = MAX_LINE, roomTtlMs = ROOM_TTL_MS, frameMs = FRAME_MS, voice = null, exemptLoopback = true, ...limitOpts } = {}) {
+export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = IDLE_MS, seatSilentMs = SEAT_SILENT_MS, maxLine = MAX_LINE, roomTtlMs = ROOM_TTL_MS, frameMs = FRAME_MS, voice = null, exemptLoopback = true, ...limitOpts } = {}) {
   const L = { ...LIMITS, ...Object.fromEntries(Object.entries(limitOpts).filter(([, v]) => v !== undefined)) };
   const conns = new Map(); // address -> open connections
   const guesses = new Map(); // address -> { n: wrong codes in the window, since, until: refused until }
-  const addrOf = (sock) => String(sock.remoteAddress ?? '').replace(/^::ffff:/, '');
+  const addrOf = (sock) => addressKey(sock.remoteAddress);
   const exempt = (ip) => exemptLoopback && (ip.startsWith('127.') || ip === '::1' || ip === '');
   // code -> { n: 2|3, seats: [socket|null, socket|null(, socket|null)] (seat 0 is the host), saved: the last joint save of each seat,
   //           q: the deliveries waiting for each seat, next: their last id, empty: when it was left empty,
@@ -184,12 +202,31 @@ export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = ID
     if (other) send(other, { t: 'peer_joined' });
   }
 
+  // The room of a code somebody typed. Guessing one is limited: the wrong codes are counted per address, by `join` and `view` together;
+  // past the limit every code from it is refused for a while. No room: the refusal is already sent.
+  function findRoom(sock, code) {
+    const ip = addrOf(sock);
+    const g = L.badJoinsMax && !exempt(ip) ? (guesses.get(ip) ?? guesses.set(ip, { n: 0, since: 0, until: 0 }).get(ip)) : null;
+    const now = Date.now();
+    const tooMany = () => { fail(sock, 'too_many_attempts', 'too many wrong room codes: wait a minute and try again'); return null; };
+    if (g && g.until > now) return tooMany();
+    const r = rooms.get(code);
+    if (r) return r;
+    if (g) {
+      if (now - g.since > L.badJoinsWindowMs) { g.n = 0; g.since = now; }
+      if (++g.n > L.badJoinsMax) { g.until = now + L.badJoinsWindowMs; log('an address is guessing room codes: refused for a while'); return tooMany(); }
+    }
+    fail(sock, 'no_such_room', 'that room does not exist');
+    return null;
+  }
+
   // The viewer channel: `view {room, seat, pub?}` on a connection of its own, which takes no seat. It receives the `fr` frames of
   // `seat`'s screen; with pub:true it is the connection that publishes them (its `fr {w,h,z,d}` goes out with from: seat).
   function startView(sock, msg) {
     if (sock.room || sock.view) return fail(sock, 'already_in_room', 'you are already in a room');
-    const r = rooms.get(String(msg.room ?? '').trim().toUpperCase());
-    if (!r) return fail(sock, 'no_such_room', 'that room does not exist');
+    sweep();
+    const r = findRoom(sock, String(msg.room ?? '').trim().toUpperCase());
+    if (!r) return;
     const seat = int(msg.seat);
     if (seat === null || seat < 0 || seat >= r.n) return fail(sock, 'bad_message', 'seat must be a seat of the room');
     sock.view = { r, seat, pub: msg.pub === true, last: 0, pending: null, timer: null, next: null };
@@ -249,13 +286,18 @@ export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = ID
       sweep();
       const ip = addrOf(sock);
       if (t === 'create') {
+        if (msg.n !== undefined && msg.n !== 2 && msg.n !== 3) return fail(sock, 'bad_message', 'n must be 2 or 3');
         if (rooms.size >= maxRooms) return fail(sock, 'server_busy', 'server full');
         if (L.maxRoomsPerIp && !exempt(ip)) {
           let mine = 0;
-          for (const x of rooms.values()) if (x.ip === ip) mine++;
-          if (mine >= L.maxRoomsPerIp) return fail(sock, 'too_many_rooms', 'too many rooms from this address');
+          let spare = null; // an app closed without leaving keeps its room for a day: the one empty the longest makes way (its players can make another)
+          for (const [c, x] of rooms) {
+            if (x.ip !== ip) continue;
+            mine++;
+            if (x.empty && Date.now() - x.empty > L.roomSpareMs && x.q.every((q) => !q.length) && (!spare || x.empty < rooms.get(spare).empty)) spare = c;
+          }
+          if (mine === L.maxRoomsPerIp && spare) { rooms.delete(spare); log(`room ${spare} closed (its address made a new one)`); } else if (mine >= L.maxRoomsPerIp) return fail(sock, 'too_many_rooms', 'too many rooms from this address');
         }
-        if (msg.n !== undefined && msg.n !== 2 && msg.n !== 3) return fail(sock, 'bad_message', 'n must be 2 or 3');
         const code = newCode();
         const common = { empty: null, views: new Set(), ip, active: Date.now() };
         rooms.set(code, msg.n === 3
@@ -265,22 +307,24 @@ export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = ID
         return join(sock, code, rooms.get(code), 0);
       }
       const code = String(msg.room ?? '').trim().toUpperCase();
-      // guessing a code: the wrong ones are counted per address; past the limit every join from it is refused for a while
-      const g = L.badJoinsMax && !exempt(ip) ? (guesses.get(ip) ?? guesses.set(ip, { n: 0, since: 0, until: 0 }).get(ip)) : null;
-      const now = Date.now();
-      if (g && g.until > now) return fail(sock, 'too_many_attempts', 'too many wrong room codes: wait a minute and try again');
-      const r = rooms.get(code);
-      if (!r) {
-        if (g) {
-          if (now - g.since > L.badJoinsWindowMs) { g.n = 0; g.since = now; }
-          if (++g.n > L.badJoinsMax) { g.until = now + L.badJoinsWindowMs; log('an address is guessing room codes: refused for a while'); return fail(sock, 'too_many_attempts', 'too many wrong room codes: wait a minute and try again'); }
-        }
-        return fail(sock, 'no_such_room', 'that room does not exist');
-      }
+      const r = findRoom(sock, code);
+      if (!r) return;
       // the seat it asks for (coming back after a drop), otherwise the free one
       const want = Number.isInteger(msg.seat) && msg.seat >= 0 && msg.seat < r.n ? msg.seat : null;
+      const was = Number.isInteger(msg.was) && msg.was >= 0 && msg.was < r.n ? msg.was : null;
+      // a phone that changed network (Wi-Fi to mobile data) left a connection nobody closed, kept open by what is forwarded to it: its
+      // player, back by a new one and naming the seat, gets it instead of `room_full`. A join that names no seat frees none.
+      const old = r.seats[want ?? was];
+      if (old && Date.now() - old.heard > seatSilentMs) {
+        log(`room ${code} seat ${old.seat} silent: back to its player`);
+        leaveRoom(old, false);
+        old.destroy();
+      }
       // a trio seat that only dropped is reserved for its player: a newcomer takes the lowest seat never held or released by a quit
       let seat = want !== null && !r.seats[want] ? want : r.seats.findIndex((s, i) => !s && !(r.away && r.away[i]));
+      // `was`: the seat an app that was closed remembers. Its own seat goes back to it (a trio: while it is reserved), so in a room of two
+      // the guest who comes back first leaves the host's seat to the host; else the rules below
+      if (want === null && was !== null && !r.seats[was] && (r.n === 2 || (r.away && r.away[was]))) seat = was;
       // a join with no seat (an app opened again) into a room with no free seat takes the lowest seat reserved for a dropped player
       if (seat < 0 && r.n === 3 && want === null) seat = r.seats.findIndex((s, i) => !s && r.away && r.away[i]);
       if (seat < 0) return fail(sock, 'room_full', r.n === 3 ? 'the room already has three players' : 'the room already has two players');
@@ -362,6 +406,7 @@ export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = ID
     sock.setTimeout(idleMs, () => sock.destroy());
     sock.room = null;
     sock.view = null;
+    sock.heard = Date.now();
     sock.on('drain', () => { const v = sock.view; if (v?.next) { const l = v.next; v.next = null; deliver(sock, l); } });
     let buf = '';
     let skipping = false;
@@ -380,6 +425,7 @@ export function createServer({ log = () => {}, maxRooms = MAX_ROOMS, idleMs = ID
     };
     sock.on('data', (chunk) => {
       if (closing) return;
+      sock.heard = Date.now();
       stats.bytesIn += chunk.length;
       buf += chunk;
       let nl;

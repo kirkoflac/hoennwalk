@@ -3,7 +3,8 @@
 // Test helper: starts the relay the server's tests talk to. By default the Node relay (server.mjs) in this process; with COOP_RELAY=godot the
 // portal's GDScript port (portal/project/relay.gd) in a headless Godot (GODOT = its console executable), so both relays
 // pass the same tests: COOP_RELAY=godot node --test server/
-// Returns { port, rooms, stop }: rooms has .has(code), .get(code).saved and .size (for Godot, followed from its "room X created/closed" lines).
+// Returns { port, rooms, stop, errors }: errors() lists the script errors the Godot relay printed (absent for Node, which would throw here);
+// rooms has .has(code), .get(code).saved and .size (for Godot, followed from its "room X created/closed" lines).
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,12 +19,12 @@ export const RELAY = process.env.COOP_RELAY === 'godot' ? 'godot' : 'node';
 // singleRoom (the Local game's mode: a join without a code enters the only room) exists only in the portal's relay.
 /**
  * Starts a relay on a free loopback port.
- * @param {object} [opts] idleMs, maxLine, roomTtlMs and frameMs override the relay's defaults; singleRoom is Godot-only.
+ * @param {object} [opts] idleMs, maxLine, roomTtlMs, frameMs and seatSilentMs override the relay's defaults; singleRoom is Godot-only.
  * @returns {Promise<{port: number, rooms: Map, stop: () => Promise<void>}>}
  */
-export async function startRelay({ idleMs, maxLine, roomTtlMs, singleRoom, frameMs } = {}) {
+export async function startRelay({ idleMs, maxLine, roomTtlMs, singleRoom, frameMs, seatSilentMs } = {}) {
   if (RELAY === 'node') {
-    const { server, rooms } = createServer({ idleMs, maxLine, roomTtlMs, frameMs });
+    const { server, rooms } = createServer({ idleMs, maxLine, roomTtlMs, frameMs, seatSilentMs });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     return { port: server.address().port, rooms, stop: () => new Promise((r) => server.close(r)) };
   }
@@ -32,6 +33,7 @@ export async function startRelay({ idleMs, maxLine, roomTtlMs, singleRoom, frame
   if (maxLine) args.push('--max-line', String(maxLine));
   if (roomTtlMs) args.push('--room-ttl-ms', String(roomTtlMs));
   if (frameMs !== undefined) args.push('--frame-ms', String(frameMs));
+  if (seatSilentMs) args.push('--seat-silent-ms', String(seatSilentMs));
   if (singleRoom) args.push('--single-room');
   const p = spawn(GODOT, args, { windowsHide: true });
   const rooms = new Map(); // code -> { saved } (what the tests look at)
@@ -56,5 +58,5 @@ export async function startRelay({ idleMs, maxLine, roomTtlMs, singleRoom, frame
     });
     p.stderr.on('data', (d) => { out += d; });
   });
-  return { port, rooms, stop: () => new Promise((r) => { p.once('exit', r); p.kill(); }) };
+  return { port, rooms, errors: () => out.split('\n').filter((l) => l.includes('SCRIPT ERROR')), stop: () => new Promise((r) => { p.once('exit', r); p.kill(); }) };
 }

@@ -114,7 +114,7 @@ test('the battle picture: a recorded battle through the relay to the reserve, wi
     let viewerLive;
     const live = new Promise((r) => { viewerLive = r; });
     // the reserve's portal: the real viewer client and the picture's card logic; the fighter starts once it is live
-    const viewer = godotRun(['view', String(s.port), code, '0', '6500'], (l) => { if (l === 'VIEW live') viewerLive(); });
+    const viewer = godotRun(['view', String(s.port), code, '0', '40000'], (l) => { if (l === 'VIEW live') viewerLive(); });
     await Promise.race([live, viewer.done.then((o) => { throw new Error(`the viewer never went live:\n${o}`); })]);
     const t0 = Date.now();
     // the fighter: 50 frames, one every 20 ms (50 a second, over the 15 a second the relay allows)
