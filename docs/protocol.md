@@ -35,6 +35,9 @@ required ones is optional, a receiver ignores fields and message types it does n
 - **One message = one line of JSON ended by `\n`**, encoded in UTF-8. Every message is an object with the key `"t"` (type).
 - At most 65,536 bytes per line. A longer line is answered with `error line_too_long` and the connection is closed.
 - A line that is not JSON, is not an object or has no `"t"` is answered with `error bad_message`; the connection stays open.
+- A connection can die without closing (a phone that goes from Wi-Fi to mobile data). A `join` that names a seat (`seat`, or `was`)
+  whose connection has not been heard for 4 s gets it: the old connection is closed and the partner sees `peer_left` and `peer_joined`.
+  A join that names no seat never frees one.
 - With no activity for 120 s the server closes the connection: the client sends `ping` every 30 s.
 - The server keeps no state beyond the open rooms (in memory); there are no accounts or passwords. The room code is the only
   "key": 4 random characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no 0/O or 1/I).
@@ -60,8 +63,8 @@ never meet them. The Godot relay of the Local game applies none of them.
 | `code` | When it is sent | What happens next |
 |---|---|---|
 | `too_many_connections` | A new connection from an address that already holds 30. | The connection is closed at once. |
-| `too_many_rooms` | `create` from an address that already holds 5 open rooms (a room counts for the address that created it). | The connection stays open; it can join a room. |
-| `too_many_attempts` | `join` from an address that tried more than 8 wrong room codes in 60 s (the 9th wrong code is answered with it too), and every `join` from that address for the next 60 s, even with the right code. | The connection stays open; the refusal ends after 60 s. |
+| `too_many_rooms` | `create` from an address that already holds 5 open rooms (a room counts for the address that created it). A room nobody has been in for 10 minutes, with no delivery waiting, makes way for the new one instead. | The connection stays open; it can join a room. |
+| `too_many_attempts` | `join` or `view` from an address that tried more than 8 wrong room codes in 60 s, in either (the 9th wrong code is answered with it too), and every `join` and `view` from that address for the next 60 s, even with the right code. | The connection stays open; the refusal ends after 60 s. |
 | `rate_limited` | A connection sent messages faster than 400 a second sustained (a burst of twice that is allowed; blank lines do not count). | The connection is closed (the line that broke the limit is not handled). |
 | `too_many_bad_messages` | 20 malformed lines in a row (not JSON, not an object or no `"t"`; each of them is first answered with `bad_message`). A valid message resets the count. | The connection is closed. |
 | `room_idle` | A room whose seats are all connected, but where no game message has gone for 30 minutes (`ping` does not count). Sent to every seat and viewer of the room. | The room is deleted and those connections are closed. |
@@ -96,7 +99,7 @@ A refused connection is given 2 s to receive the error before it is destroyed. A
 |---|---|---|
 | `create` | optional `n` (2 or 3) | Creates a room and enters as host. `n: 3` makes a trio room; no `n` or `2` is the usual pair room. Any other `n`: `error bad_message`. Response: `joined`. |
 | `view` | `room`, `seat` (0 to 2), optional `pub` (`true`) | Opens the **viewer channel** on this connection: it takes no seat. Response: `viewing`. See "Trio rooms". |
-| `join` | `room`; optional `seat` (0 or 1, 0 to 2 in a trio room: coming back to it after a drop), optional `name` | Enters the room (upper or lower case, spaces are ignored), in the seat asked for if it is free, otherwise the free one. Response: `joined`; the other player receives `peer_joined`. A first-time `join` may carry `name` (the joiner's device name): the Local game's relay keeps it for the room and the host's screen records it as the partner. |
+| `join` | `room`; optional `seat` (0 or 1, 0 to 2 in a trio room: coming back to it after a drop), optional `was` (the seat an app that was closed remembers), optional `name` | Enters the room (upper or lower case, spaces are ignored), in the seat asked for if it is free, otherwise the free one. `was` is only a hint: with no `seat`, that seat is given back when it is free (in a trio room, when it is reserved for a dropped player); otherwise it is ignored. Response: `joined`; the other player receives `peer_joined`. A first-time `join` may carry `name` (the joiner's device name): the Local game's relay keeps it for the room and the host's screen records it as the partner. |
 | `leave` | | Leaves the room on purpose without closing the connection; the other receives `peer_left` with `quit`. |
 | `ping` | | Response: `pong`. |
 | `voice` | optional `off: true` | Joins or leaves the voice chat (see "Voice"). |
@@ -219,7 +222,7 @@ implement it the same way.
   or released by a quit); so a newcomer never takes the host's seat 0 while the host is away. `join {seat}` to an away seat gives it back. A
   `join` **without a seat** that finds no empty seat that is not away (an app opened again after it was closed, with no memory of its seat)
   takes the **lowest away seat**, with the same `joined` and news as the rejoin of that seat; a `join` that asks for a held seat never does.
-- **Full.** A `join` when every seat is held, or away and the join named a seat that is held, gets `room_full` ("the room already has three players"), also with a seat dropped.
+- **Full.** A `join` when every seat is held, or away and the join named a seat that is held, gets `room_full` ("the room already has three players"), also with a seat dropped (but see "Transport and framing": a named seat not heard for 4 s is given back).
 - **Viewer channel.** A second connection sends `view {room, seat}` and is answered `viewing {room, seat, pub}`. It takes **no seat**
   (a full room can still be viewed), and gets only the `fr` frames of that seat: `{t:"fr", from, w, h, z, d}`. `view` with a missing
   room is `no_such_room`; a bad seat is `bad_message`; a game seat cannot `view` (`already_in_room`). The frames come from a viewer

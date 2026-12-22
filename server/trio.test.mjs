@@ -424,6 +424,21 @@ test('a join with no seat into a room with no free seat takes the lowest away se
   await s.stop();
 });
 
+test('an app that was closed gets its own away seat back with `was`, whatever the order; a wrong `was` changes nothing', async () => {
+  const s = await start();
+  const { a, b, c, code } = await trio(s);
+  a.sock.destroy(); b.sock.destroy();
+  await c.next(); await c.next(); await c.next(); await c.next();
+  const rejoin = async (was) => {
+    const x = await connect(s);
+    x.send({ t: 'join', room: code, was });
+    return x.next();
+  };
+  assert.deepEqual([(await rejoin(1)).seat, (await rejoin(1)).seat], [1, 0]); // seat 1 first, though 0 is lower; then 1 is taken
+  for (const was of [0, 2, 7, -1, 'x']) assert.equal((await rejoin(was)).code, 'room_full'); // a hint never takes a held seat
+  await s.stop();
+});
+
 test('a join that names a held seat is refused even when another seat is away', async () => {
   const s = await start();
   const { a, b, c, code } = await trio(s);
@@ -542,5 +557,51 @@ test('viewer channel: a slow reader gets the newest frame, not the whole backlog
   while (lastSeq < N) { const m = await v.next(); got++; lastSeq = Number(m.d.slice(0, 8)); }
   assert.equal(lastSeq, N);
   assert.ok(got < N, `a slow reader skipped frames (got ${got} of ${N})`);
+  await s.stop();
+});
+
+test('a trio seat whose connection went silent goes back to the player who names it; a talking seat and an unnamed join free none', async () => {
+  const s = await start({ seatSilentMs: 400 });
+  const { a, b, c, code } = await trio(s);
+  const all = { 0: a, 1: b, 2: c };
+  const talk = async (who, times) => {
+    for (let i = 0; i < times; i++) {
+      for (const x of who) { x.send({ t: 'ping' }); assert.equal((await x.next()).t, 'pong'); }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  };
+  const refused = async (msg) => {
+    const x = await connect(s);
+    x.send({ t: 'join', room: code, ...msg });
+    assert.equal((await x.next()).code, 'room_full', JSON.stringify(msg));
+  };
+  await talk([a, b, c], 1);
+  await refused({ seat: 2 }); // heard a moment ago
+  // each seat in turn goes silent (the host too) while the other two talk
+  for (const [seat, naming] of [[2, { seat: 2 }], [0, { seat: 0 }], [1, { was: 1 }]]) {
+    const old = all[seat], others = [0, 1, 2].filter((x) => x !== seat);
+    let gone = false;
+    old.sock.on('close', () => { gone = true; });
+    await talk(others.map((x) => all[x]), 6);
+    await refused({});
+    await refused({ seat: others[0] });
+    const again = await connect(s);
+    again.send({ t: 'join', room: code, ...naming });
+    const j = await again.next();
+    assert.equal(j.t, 'joined', `seat ${seat}: ${JSON.stringify(j)}`);
+    const t = await again.next();
+    assert.equal(t.t, 'trio');
+    assert.equal(t.seat ?? j.seat, seat);
+    for (const o of others) {
+      const got = [];
+      for (let i = 0; i < 4; i++) got.push(await all[o].next());
+      assert.deepEqual(got.map((m) => m.t).filter((x) => x !== 'trio'), ['peer_left', 'peer_joined'], JSON.stringify(got));
+    }
+    await new Promise((r) => setTimeout(r, 100));
+    assert.ok(gone, `seat ${seat}: the old connection is closed`);
+    all[seat] = again;
+    await talk([all[0], all[1], all[2]], 1);
+  }
+  for (const x of Object.values(all)) await x.quiet();
   await s.stop();
 });

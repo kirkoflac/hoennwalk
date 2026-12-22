@@ -6,8 +6,11 @@
 ## COOP_RELAY=godot node --test server/ (see server/relay-under-test.mjs).
 extends RefCounted
 
+const MAX_BACKLOG := 4 * 1024 * 1024 # bytes waiting for one client: past it the client is closed
+const CLOSE_GRACE_MS := 5000 # how long a refused client has to take what was queued for it
 const MAX_LINE := 65536
 const IDLE_MS := 120000
+const SEAT_SILENT_MS := 4000 # a seat not heard for this long goes back to the player who names it (as in the Node relay)
 const MAX_ROOMS := 1000
 const ROOM_TTL_MS := 24 * 3600000
 const FRAME_MS := 66 # the viewer channel: at most about 15 frames a second from one publisher
@@ -32,6 +35,7 @@ const V_MAX_PER_POLL := 256 # packets taken from the socket per poll: nothing he
 
 var max_line := MAX_LINE
 var idle_ms := IDLE_MS
+var seat_silent_ms := SEAT_SILENT_MS
 var room_ttl_ms := ROOM_TTL_MS
 var frame_ms := FRAME_MS
 # Local game: this relay hosts one room, so a join without a room code ("" as the scanned-QR join sends) enters it: the one with
@@ -75,7 +79,9 @@ class Client: # compared by reference
 	var heard := Time.get_ticks_msec() # the last time this client sent something (last also counts what was sent to it)
 	var closing := false
 	var view = null # a viewer connection (view {room, seat}): {code, seat, pub, last, pending, next}; it holds no seat
-	var out := PackedByteArray() # what a viewer has not taken yet
+	var out := PackedByteArray() # what this client has not taken yet, in order (never a blocking write: the host's app would freeze)
+	var closing_since := 0 # tick of the first poll that saw `closing`
+	var overflowed := false # past MAX_BACKLOG: nothing more is queued for it
 
 
 func listen(port: int, bind := "*") -> Error:
@@ -122,20 +128,26 @@ func poll() -> void:
 			_drop(c)
 			continue
 		var n := peer.get_available_bytes()
-		if n > 0:
+		if n > 0 and not c.closing:
 			var got := peer.get_data(n)
 			if got[0] == OK:
 				c.last = Time.get_ticks_msec()
 				c.heard = c.last
 				c.buf.append_array(got[1])
 				_read_lines(c)
+		_flush(c)
 		if c.view != null:
-			_flush(c)
 			if c.view.pub and c.view.pending != "" and Time.get_ticks_msec() - c.view.last >= frame_ms:
 				var l: String = c.view.pending
 				c.view.pending = ""
 				_emit(c, l)
-		if c.closing or Time.get_ticks_msec() - c.last > idle_ms:
+		if c.closing:
+			# what was queued for it (the reason it is refused) still goes out, for a while
+			if c.closing_since == 0:
+				c.closing_since = Time.get_ticks_msec()
+			if c.out.is_empty() or Time.get_ticks_msec() - c.closing_since > CLOSE_GRACE_MS:
+				_drop(c)
+		elif Time.get_ticks_msec() - c.last > idle_ms:
 			_drop(c)
 
 
@@ -242,10 +254,17 @@ func _handle(c: Client, msg: Dictionary, text: String) -> void:
 			if single_room_join and not seats.has(null):
 				_evict_silent(seats)
 			var want = _int(msg.get("seat"))
+			var named = want if want != null else _int(msg.get("was"))
+			if named != null and named >= 0 and named < r.n and seats[named] != null and Time.get_ticks_msec() - seats[named].heard > seat_silent_ms:
+				log_line.call("room %s seat %d silent: back to its player" % [code, named])
+				_drop(seats[named])
 			var seat: int = want if want != null and want >= 0 and want < r.n and seats[want] == null else _free_seat(r)
 			if want == null and r.get("hold", false): # A room made for a host that is not in it yet: seat 0 is the host's (this device), the rest the partner's
 				var mine := _is_local(c)
 				seat = 0 if mine and seats[0] == null else (_free_seat(r) if mine else (1 if seats[1] == null else -1))
+			var was = _int(msg.get("was")) # The seat an app that was closed remembers: its own seat goes back to it (a trio: while it is reserved)
+			if want == null and was != null and was >= 0 and was < r.n and seats[was] == null and (not r.get("hold", false) if r.n == 2 else r.has("away") and r.away[was]):
+				seat = was
 			if seat < 0 and r.n == 3 and want == null:
 				# A join with no seat (an app opened again) into a room with no free seat takes the lowest seat reserved for a
 				# player who dropped: that is who comes back; the in-session rejoin hands over the same state
@@ -416,14 +435,14 @@ func _emit(c: Client, line: String) -> void:
 func _flush(w: Client) -> void:
 	for _i in 2:
 		if w.out.size() == 0:
-			if w.view.next == "":
+			if w.view == null or w.view.next == "":
 				return
 			w.out = (str(w.view.next) + "\n").to_utf8_buffer()
 			w.view.next = ""
 		if w.peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 			return
 		var res := w.peer.put_partial_data(w.out)
-		if res[0] != OK:
+		if res[0] != OK or res[1] == 0:
 			return
 		w.out = w.out.slice(res[1])
 		w.last = Time.get_ticks_msec()
@@ -655,10 +674,17 @@ func _send(c: Client, msg: Dictionary) -> void:
 
 
 func _send_line(c: Client, line: String) -> void:
-	var peer := c.peer
-	if peer.get_status() == StreamPeerTCP.STATUS_CONNECTED:
-		peer.put_data((line + "\n").to_utf8_buffer())
-		c.last = Time.get_ticks_msec()
+	if c.overflowed or c.peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		return
+	# A peer that does not read is closed, as the Node relay does (server.mjs maxBacklogBytes): its seat is kept, the deliveries wait
+	if c.out.size() > MAX_BACKLOG:
+		log_line.call("connection closed: %d bytes waiting for a peer that does not read" % c.out.size())
+		c.overflowed = true
+		c.closing = true
+		c.out = PackedByteArray()
+		return
+	c.out.append_array((line + "\n").to_utf8_buffer())
+	_flush(c)
 
 
 func _fail(c: Client, code: String, msg: String) -> void:

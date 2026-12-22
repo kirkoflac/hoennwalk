@@ -31,14 +31,14 @@ the per-address limits unless `EXEMPT_LOOPBACK=0` (set it behind a local proxy).
 | `PORT`, `HOST` | `7777`, `0.0.0.0` | TCP listen address (the first command-line argument overrides `PORT`). |
 | `VOICE`, `VOICE_PORT` | on, same as `PORT` | `VOICE=off` runs without the voice forwarder; `VOICE_PORT` is its UDP port. |
 | `MAX_ROOMS` | 1000 | Open rooms (`server_busy` past it). |
-| `MAX_ROOMS_PER_IP` | 5 | Rooms one address may hold. |
+| `MAX_ROOMS_PER_IP` | 5 | Rooms one address may hold (an IPv6 address counts by its /64, here and in the other limits). At the cap, the room empty the longest makes way if it has been empty 10 minutes and no delivery waits in it. |
 | `MAX_CONNS_PER_IP` | 30 | Connections one address may hold. |
 | `MAX_MSG_PER_SEC` | 400 | Sustained messages per second per connection (a burst of twice that is allowed). |
 | `MAX_LINE` | 65536 | Longest line, in bytes. |
 | `IDLE_S` | 120 | A connection silent for this long is closed. |
 | `ROOM_IDLE_MIN` | 30 | A room with all seats connected but no game message for this long is closed. |
 | `ROOM_TTL_H` | 24 | How long a room with no connected seat is kept for its players to return. |
-| `BAD_JOINS_MAX`, `BAD_JOINS_WINDOW_S` | 8, 60 | Wrong room codes allowed per address in the window; past it joins are refused for the same time. |
+| `BAD_JOINS_MAX`, `BAD_JOINS_WINDOW_S` | 8, 60 | Wrong room codes allowed per address in the window; past it joins and views are refused for the same time. |
 | `BAD_MESSAGES_MAX` | 20 | Malformed lines in a row before the connection is dropped. |
 | `MAX_QUEUE_ITEMS`, `MAX_QUEUE_KB` | 2000, 1024 | Unconfirmed deliveries kept per seat. |
 | `MAX_BACKLOG_KB` | 4096 | Bytes waiting on one socket before the slow socket is closed. |
@@ -55,3 +55,6 @@ COOP_RELAY=godot GODOT=<godot console executable> node --test server/    # the s
 ```
 
 `contract.test.mjs` needs a Lua 5.4 interpreter (`LUA` or `lua5.4` on the path) and is skipped without one.
+
+`node server/load.mjs [rooms ...]` measures how many rooms one relay carries on this computer: the delay between two players and the relay's CPU
+and memory, with a relay of its own on a loopback port.

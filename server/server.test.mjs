@@ -177,6 +177,60 @@ test('missing room, message without a room and double join give an error without
   await s.stop();
 });
 
+// A phone that goes from Wi-Fi to mobile data leaves a connection nobody closed: the relay still holds its seat, and what it forwards
+// to it keeps that connection open. Its player comes back by a new one.
+test('a seat whose connection went silent goes back to the player who names it, and to nobody else', async () => {
+  const s = await start({ seatSilentMs: 400 });
+  const { a, b, code } = await room(s);
+  let gone = false;
+  a.sock.on('close', () => { gone = true; });
+  const early = await connect(s);
+  a.send({ t: 'ping' });
+  assert.equal((await a.next()).t, 'pong');
+  early.send({ t: 'join', room: code, seat: 0 });
+  assert.equal((await early.next()).code, 'room_full', 'heard a moment ago: the seat is taken');
+  for (let i = 0; i < 6; i++) { b.send({ t: 'pos', g: 0, m: 9, x: i, y: 1, d: 1 }); await new Promise((r) => setTimeout(r, 100)); }
+  const other = await connect(s);
+  other.send({ t: 'join', room: code });
+  assert.equal((await other.next()).code, 'room_full', 'a join that names no seat frees none');
+  other.send({ t: 'join', room: code, seat: 1 });
+  assert.equal((await other.next()).code, 'room_full', 'the partner is talking: its seat is safe');
+  const a2 = await connect(s);
+  a2.send({ t: 'join', room: code, seat: 0 });
+  const j = await a2.next();
+  assert.equal(j.t, 'joined');
+  assert.equal(j.host, true);
+  assert.equal((await b.next()).t, 'peer_left');
+  assert.equal((await b.next()).t, 'peer_joined');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(gone, 'the old connection is closed');
+  a2.send({ t: 'pos', g: 0, m: 9, x: 5, y: 5, d: 1 });
+  assert.equal((await b.next()).x, 5);
+  // the app closed and opened again names its seat with `was` (the portal keeps it)
+  for (let i = 0; i < 6; i++) { a2.send({ t: 'pos', g: 0, m: 9, x: i, y: 1, d: 1 }); await new Promise((r) => setTimeout(r, 100)); }
+  const b2 = await connect(s);
+  b2.send({ t: 'join', room: code, was: 1 });
+  const back = await b2.next();
+  assert.equal(back.t, 'joined');
+  assert.equal(back.host, false);
+  await s.stop();
+});
+
+test('two apps closed and opened again get their own seats back, whoever comes first', async () => {
+  const s = await start();
+  const { a, b, code } = await room(s);
+  a.sock.destroy();
+  b.sock.destroy();
+  await new Promise((r) => setTimeout(r, 200));
+  const b2 = await connect(s);
+  b2.send({ t: 'join', room: code, was: 1 });
+  assert.equal((await b2.next()).host, false, 'the guest first: the host seat waits');
+  const a2 = await connect(s);
+  a2.send({ t: 'join', room: code, was: 0 });
+  assert.equal((await a2.next()).host, true);
+  await s.stop();
+});
+
 test('a dropped player keeps the seat and comes back to it; the room waits empty; leave on purpose promotes and closes', async () => {
   const s = await start();
   const { a, b, code } = await room(s);

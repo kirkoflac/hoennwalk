@@ -4,7 +4,27 @@ All notable changes to Tetherwalk are listed here, in the style of [Keep a Chang
 The first public repository is published as a single commit, so this file and the [development log](docs/devlog.md) tell the history that
 commit does not carry. The reasoning behind the main technical choices is in [design decisions](docs/design-decisions/README.md).
 
-## [0.1.0-alpha.1] - Unreleased
+## [Unreleased]
+
+Changes since the first alpha. They are in the source only: the downloads are still 0.1.0-alpha.1.
+
+### Added
+- `server/load.mjs` measures how many rooms one relay carries on your computer: the delay between two players, and the relay's CPU and memory.
+- Relay tests that send damaged messages while a healthy pair keeps playing.
+
+### Changed
+- An address that already holds its 5 rooms can open a new one when one of them has been empty for 10 minutes with no delivery waiting: the
+  room empty the longest makes way.
+- The Node relay counts an IPv6 address by its /64 in the per-address limits.
+
+### Fixed
+- A player whose connection died without closing (a phone that goes from Wi-Fi to mobile data) gets their seat back after 4 seconds of
+  silence, when the join names that seat.
+- The relays can give a player who closed the app their own seat back (`was` in the [protocol](docs/protocol.md)); the app does not send it yet.
+- The relay inside the app no longer waits on a player who stops reading, which could freeze the host: past 4 MB waiting, that connection is closed.
+- Wrong room codes sent by viewers count towards the limit on guesses, as the ones sent by players already did.
+
+## [0.1.0-alpha.1] - 2026-12-07
 
 The first public alpha. Every feature carries a stability label (Beta, Experimental or Not offered); nothing is labelled Stable yet.
 See [stability](docs/stability.md) and the [release notes](RELEASE-alpha.md).

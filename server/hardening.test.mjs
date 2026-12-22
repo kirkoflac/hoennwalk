@@ -5,7 +5,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
-import { createServer, LIMITS } from './server.mjs';
+import { addressKey, createServer, LIMITS } from './server.mjs';
 
 const open = new Set(); // a failed assertion must not leave a listening server behind
 after(() => { for (const stop of open) stop(); });
@@ -212,6 +212,62 @@ test('room-code guessing: past the wrong codes allowed every join from the addre
   g.send({ t: 'join', room: code });
   assert.equal((await g.next()).t, 'joined');
   await s.stop();
+});
+
+test('room-code guessing: the viewer channel counts in the same limit', async () => {
+  const s = await start({ badJoinsMax: 3, badJoinsWindowMs: 500 });
+  const host = await connect(s);
+  host.send({ t: 'create' });
+  const code = (await host.next()).room;
+  const g = await connect(s);
+  for (let i = 0; i < 2; i++) { g.send({ t: 'view', room: 'AAA' + i, seat: 0 }); assert.equal((await g.next()).code, 'no_such_room'); }
+  g.send({ t: 'join', room: 'AAA2' });
+  assert.equal((await g.next()).code, 'no_such_room');
+  g.send({ t: 'view', room: 'AAA3', seat: 0 });
+  assert.equal((await g.next()).code, 'too_many_attempts');
+  g.send({ t: 'view', room: code, seat: 0 });
+  assert.equal((await g.next()).code, 'too_many_attempts');
+  await sleep(650);
+  g.send({ t: 'view', room: code, seat: 0 });
+  assert.equal((await g.next()).t, 'viewing');
+  await s.stop();
+});
+
+test('rooms per address: an abandoned room makes way at the cap, one in use, recent or with deliveries waiting does not', async () => {
+  const s = await start({ maxRoomsPerIp: 2, roomSpareMs: 60 });
+  const drop = async (gift) => { // a room whose app was closed without leaving; gift: something waits in it for the other player
+    const c = await connect(s);
+    c.send({ t: 'create' });
+    const { room } = await c.next();
+    if (gift) { c.send({ t: 'gf', k: 1 }); await sleep(30); }
+    c.sock.destroy();
+    await sleep(30);
+    return room;
+  };
+  const create = async () => { const c = await connect(s); c.send({ t: 'create' }); return c.next(); };
+  const kept = await drop(true);
+  const spare = await drop(false);
+  assert.equal((await create()).code, 'too_many_rooms', 'left a moment ago: its player may be coming back');
+  await sleep(100);
+  const wrong = await connect(s);
+  wrong.send({ t: 'create', n: 7 });
+  assert.equal((await wrong.next()).code, 'bad_message');
+  assert.ok(s.rooms.has(spare), 'a refused request makes no room, so none makes way');
+  assert.equal((await create()).t, 'joined');
+  assert.ok(s.rooms.has(kept) && !s.rooms.has(spare));
+  assert.equal((await create()).code, 'too_many_rooms');
+  await s.stop();
+});
+
+test('the per-address limits count an IPv6 home (its /64) as one address', () => {
+  assert.equal(addressKey('203.0.113.7'), '203.0.113.7');
+  assert.equal(addressKey('::ffff:203.0.113.7'), '203.0.113.7');
+  assert.equal(addressKey('::1'), '::1');
+  assert.equal(addressKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), addressKey('2001:db8:1:2::5'));
+  assert.equal(addressKey('2001:db8::5'), '2001:db8:0:0::/64');
+  assert.notEqual(addressKey('2001:db8:1:2::5'), addressKey('2001:db8:1:3::5'));
+  assert.equal(addressKey('fe80::1%eth0'), 'fe80:0:0:0::/64');
+  assert.equal(addressKey(undefined), '');
 });
 
 test('right joins do not count as guesses', async () => {

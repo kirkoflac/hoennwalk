@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # The in-portal relay on its own, headless (for the server's tests and for hosting on a PC without Node):
-#   Godot --headless --path portal/project --script res://relay_main.gd -- [--port 7777] [--bind *] [--max-line N] [--idle-ms N] [--room-ttl-ms N] [--frame-ms N] [--single-room]
+#   Godot --headless --path portal/project --script res://relay_main.gd -- [--port 7777] [--bind *] [--max-line N] [--idle-ms N] [--room-ttl-ms N] [--frame-ms N] [--seat-silent-ms N] [--single-room]
 # Prints "Room relay listening on <bind>:<port>" (port 0 = any free port) and one line per room created or closed.
 extends SceneTree
 
@@ -19,6 +19,7 @@ func _initialize() -> void:
 	relay.idle_ms = int(opt.call("--idle-ms", str(Relay.IDLE_MS)))
 	relay.room_ttl_ms = int(opt.call("--room-ttl-ms", str(Relay.ROOM_TTL_MS)))
 	relay.frame_ms = int(opt.call("--frame-ms", str(Relay.FRAME_MS)))
+	relay.seat_silent_ms = int(opt.call("--seat-silent-ms", str(Relay.SEAT_SILENT_MS)))
 	relay.single_room_join = args.has("--single-room")
 	relay.log_line = func(m: String) -> void: print(m)
 	var bind: String = opt.call("--bind", "*")
