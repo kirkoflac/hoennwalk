@@ -136,7 +136,7 @@ func _lobby_screen() -> Control:
 	var cls = UIScale.size_class(shell.get_viewport_rect().size)
 	var pg := UI.page(LobbyLayout.page_max(cls), 8) # lobby_layout.gd gives the page its width and the cards their places, per size class
 	var box: VBoxContainer = pg[1]
-	box.add_child(LobbyLayout.header(Lang.t("Tetherwalk"), Lang.t("Co-op for two. Bring your own ROM."), UI.button(Lang.t("Settings"), shell.play_ctl._open_settings, "ghost")))
+	box.add_child(LobbyLayout.header(Lang.t("Hoennwalk"), Lang.t("Co-op for two. Bring your own ROM."), UI.button(Lang.t("Settings"), shell.play_ctl._open_settings, "ghost")))
 
 	# the library. List rows in a scroll (it scrolls inside its card when the lobby has two columns), then the one "Add a ROM"
 	var game_card := UI.card(Lang.t("ROM library"))

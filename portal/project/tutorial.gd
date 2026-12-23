@@ -99,5 +99,5 @@ static func key_name(code: int) -> String:
 
 # The project's two disclaimer paragraphs. The second one is the single non-affiliation text:
 # the home screen and Settings > About show it, and public/DISCLAIMER.md carries its English.
-const DISCLAIMER_USE := "Tetherwalk is an unofficial, fan-made co-op mod. It runs alongside your own copy of the game and keeps it as close to the original as it can: it only adds what playing together needs, and many of those changes can be adjusted in Settings."
-const DISCLAIMER_AFFILIATION := "Tetherwalk is not affiliated with, sponsored or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. It includes no game files or game content: you play with a copy you dumped yourself from a cartridge you own. Game names are used only to say which games it works with."
+const DISCLAIMER_USE := "Hoennwalk is an unofficial, fan-made co-op mod. It runs alongside your own copy of the game and keeps it as close to the original as it can: it only adds what playing together needs, and many of those changes can be adjusted in Settings."
+const DISCLAIMER_AFFILIATION := "Hoennwalk is not affiliated with, sponsored or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. It includes no game files or game content: you play with a copy you dumped yourself from a cartridge you own. Game names are used only to say which games it works with."

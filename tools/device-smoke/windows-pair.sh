@@ -4,34 +4,34 @@
 # The Windows export under wine (headless). First, boot the exe to the main screen (candidate zip OR a test build); then host a Local
 # game with the --smoke=local-host flag against a Linux headless seat and both run frames; then check that a save survives closing the exe.
 # Usage: sh tools/device-smoke/windows-pair.sh [EXE_DIR_OF_CANDIDATE_ZIP] [TEST_EXE_DIR] [ROM]
-#   The boot check runs on the candidate (default: unzip of ~/builds/Tetherwalk-<build>-rc-windows.zip into $SMOKE_SCRATCH/win);
-#   The other checks need the --smoke entry, so they run on a test build (default: portal/dist/Tetherwalk from `sh portal/export.sh`, which needs the
+#   The boot check runs on the candidate (default: unzip of ~/builds/Hoennwalk-<build>-rc-windows.zip into $SMOKE_SCRATCH/win);
+#   The other checks need the --smoke entry, so they run on a test build (default: portal/dist/Hoennwalk from `sh portal/export.sh`, which needs the
 #   extension DLL in portal/project/bin/; it is the same DLL as the zip's).
 . "$(dirname "$0")/android-common.sh"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CAND="${1:-$SCRATCH/win/Tetherwalk}"
-TEST="${2:-$ROOT/portal/dist/Tetherwalk}"
+CAND="${1:-$SCRATCH/win/Hoennwalk}"
+TEST="${2:-$ROOT/portal/dist/Hoennwalk}"
 ROM="${3:-$HOME/roms/Emerald-USA.gba}"
 SHA=f3ae088181bf583e55daf962a92bb46f4f1d07b7
 export WINEPREFIX="$SCRATCH/wineprefix" WINEDEBUG=-all
-if [ ! -f "$CAND/Tetherwalk.exe" ]; then
-  mkdir -p "$SCRATCH/win" && unzip -oq "$APKS/Tetherwalk-<build>-rc-windows.zip" -d "$SCRATCH/win"
+if [ ! -f "$CAND/Hoennwalk.exe" ]; then
+  mkdir -p "$SCRATCH/win" && unzip -oq "$APKS/Hoennwalk-<build>-rc-windows.zip" -d "$SCRATCH/win"
 fi
 LIB="$SCRATCH/winlib"; rm -rf "$LIB"; mkdir -p "$LIB/roms"; cp "$ROM" "$LIB/roms/$SHA.gba"
 CFG="$SCRATCH/win-portal.cfg"; rm -f "$CFG"
 winpath() { printf 'Z:%s' "$1"; }
 run_exe() { # run_exe DIR LOG SECS [game args]: wine under --headless, killed after SECS (a timeout is how the exe is "closed")
   d="$1"; log="$2"; secs="$3"; shift 3
-  (cd "$d" && COOP_PORTAL_CFG="$(winpath "$CFG")" COOP_PORTAL_ROMS="$(winpath "$LIB/roms")" timeout "$secs" wine64 Tetherwalk.exe --headless "$@" >"$log" 2>&1)
+  (cd "$d" && COOP_PORTAL_CFG="$(winpath "$CFG")" COOP_PORTAL_ROMS="$(winpath "$LIB/roms")" timeout "$secs" wine64 Hoennwalk.exe --headless "$@" >"$log" 2>&1)
 }
 say "== candidate exe boots to the main screen under wine"
 run_exe "$CAND" "$SCRATCH/win-boot.log" 40 --quit-after 400
 check "main screen reached ([portal] lobby)" grep -q "\[portal\] lobby" "$SCRATCH/win-boot.log"
 check "no SCRIPT ERROR / parse error in the log" sh -c "! grep -E 'SCRIPT ERROR|Parse Error' '$SCRATCH/win-boot.log'"
-(cd "$CAND" && COOP_PORTAL_SELFTEST=1 timeout 60 wine64 Tetherwalk.exe --headless 2>&1 | grep -q "SELFTEST extension=true lua=true")
+(cd "$CAND" && COOP_PORTAL_SELFTEST=1 timeout 60 wine64 Hoennwalk.exe --headless 2>&1 | grep -q "SELFTEST extension=true lua=true")
 check "extension loads and the lua client is found (SELFTEST)" test $? -eq 0
 say "== Local game under wine (test build) + Linux headless seat"
-if [ ! -f "$TEST/Tetherwalk.exe" ]; then say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; fi
+if [ ! -f "$TEST/Hoennwalk.exe" ]; then say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; fi
 JLOG="$SCRATCH/win-joiner.log"; : >"$JLOG"; : >"$SCRATCH/win-host.log"
 run_exe "$TEST" "$SCRATCH/win-host.log" 120 --smoke=local-host &
 HPID=$!

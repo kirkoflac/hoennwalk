@@ -118,7 +118,7 @@ static func log_text(n := LOG_LINES) -> String:
 ## The whole report. `info`: {build: String (BuildInfo.line), platform, game_id, sha1, base_sha1, hack, lang, summary, trail: Array, log: String}.
 static func build(info: Dictionary, cfg: ConfigFile, names: Array = []) -> String:
 	var out := PackedStringArray()
-	out.append("<!-- Tetherwalk public report: no saves, no ROM, no names, no addresses. Read it before you post it. -->")
+	out.append("<!-- Hoennwalk public report: no saves, no ROM, no names, no addresses. Read it before you post it. -->")
 	out.append("## Report")
 	out.append("What happened:")
 	out.append("")

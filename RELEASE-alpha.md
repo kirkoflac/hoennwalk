@@ -1,5 +1,7 @@
 # Tetherwalk alpha release
 
+> These are the release notes of the **original Tetherwalk**, kept for reference. Hoennwalk, the modified version in this repository, has no release.
+
 Tetherwalk is an unofficial co-op mod for Game Boy Advance Pokémon games: two players, two games, one story. This is an **alpha** release:
 it is playable and under active development, and it has the known issues listed below.
 

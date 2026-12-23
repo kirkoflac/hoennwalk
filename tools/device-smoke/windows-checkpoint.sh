@@ -8,19 +8,19 @@
 # Usage: sh tools/device-smoke/windows-checkpoint.sh [TEST_EXE_DIR] [BENCH_STATE.ss0] [ROM]   (defaults as windows-save.sh)
 . "$(dirname "$0")/android-common.sh"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-TEST="${1:-$ROOT/portal/dist/Tetherwalk}"
+TEST="${1:-$ROOT/portal/dist/Hoennwalk}"
 STATE="${2:-$ROOT/.local-bpee/states/littleroot.ss0}"
 ROM="${3:-$HOME/roms/Emerald-USA.gba}"
 SHA=f3ae088181bf583e55daf962a92bb46f4f1d07b7
 export WINEPREFIX="$SCRATCH/wineprefix" WINEDEBUG=-all
 say "== checkpoint made while playing survives closing the exe and loads, under wine"
-[ -f "$TEST/Tetherwalk.exe" ] || { say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; }
+[ -f "$TEST/Hoennwalk.exe" ] || { say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; }
 node "$ROOT/tools/device-smoke/png-state.mjs" "$STATE" "$SCRATCH/bench.raw" || exit 2
 LIB="$SCRATCH/winlib-cp"; rm -rf "$LIB"; mkdir -p "$LIB/roms"; cp "$ROM" "$LIB/roms/$SHA.gba"
 CFG="$SCRATCH/win-cp-portal.cfg"; rm -f "$CFG"
 run_exe() { # run_exe LOG SECS [game args]: wine under --headless, killed after SECS
   log="$1"; secs="$2"; shift 2
-  (cd "$TEST" && COOP_PORTAL_CFG="Z:$CFG" COOP_PORTAL_ROMS="Z:$LIB/roms" timeout "$secs" wine64 Tetherwalk.exe --headless "$@" >"$log" 2>&1)
+  (cd "$TEST" && COOP_PORTAL_CFG="Z:$CFG" COOP_PORTAL_ROMS="Z:$LIB/roms" timeout "$secs" wine64 Hoennwalk.exe --headless "$@" >"$log" 2>&1)
 }
 fp() { grep "$2 " "$1" | tail -1 | sed "s/.*$2 //" | tr -d '\r'; }
 MAKE="$SCRATCH/win-cp-make.log"; LOAD="$SCRATCH/win-cp-load.log"
@@ -32,7 +32,7 @@ check "the game loaded the bench state" grep -q "SMK-PRE overworld=true" "$MAKE"
 check "Save now kept a checkpoint (index names a solo id)" grep -q "SMK-CP ok" "$MAKE"
 CPID=$(grep "SMK-CP ok" "$MAKE" | tail -1 | sed 's/.*id=//' | tr -d '\r')
 SAVED=$(fp "$MAKE" SMK-CPSAVED); CHANGED=$(fp "$MAKE" SMK-CHANGED)
-pkill -f "Tetherwalk.exe --headless --smoke=cp-make" 2>/dev/null; kill $MPID 2>/dev/null; wait $MPID 2>/dev/null
+pkill -f "Hoennwalk.exe --headless --smoke=cp-make" 2>/dev/null; kill $MPID 2>/dev/null; wait $MPID 2>/dev/null
 sleep 3
 SS=$(find "$WINEPREFIX" "$LIB" -name "${CPID:-none}.ss" 2>/dev/null | head -1)
 say "    checkpoint  : ${CPID:-none} (${SS:-no file})"
@@ -46,7 +46,7 @@ until grep -q "SMK-CPLOAD " "$LOAD" || [ "$(date +%s)" -gt "$end" ]; do sleep 3;
 check "relaunch: the checkpoint is still in the index" grep -q "SMK-CP index id=$CPID" "$LOAD"
 check "relaunch: the load reached the overworld" grep -q "SMK-CPLOAD done" "$LOAD"
 FRESH=$(fp "$LOAD" SMK-CPBEFORE); GOT=$(fp "$LOAD" SMK-CPLOADED)
-pkill -f "Tetherwalk.exe --headless --smoke=cp-load" 2>/dev/null; kill $LPID 2>/dev/null; wait $LPID 2>/dev/null
+pkill -f "Hoennwalk.exe --headless --smoke=cp-load" 2>/dev/null; kill $LPID 2>/dev/null; wait $LPID 2>/dev/null
 say "    fresh game  : $FRESH"
 say "    after load  : $GOT"
 check "the loaded game equals the checkpoint (overworld, money 12345, map and position)" sh -c "[ -n '$SAVED' ] && [ '$SAVED' = '$GOT' ] && echo '$GOT' | grep -q 'money=12345'"

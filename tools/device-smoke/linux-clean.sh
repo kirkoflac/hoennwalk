@@ -5,7 +5,7 @@
 # The container is a stock distribution image with nothing of ours and no extra packages: it holds only the unpacked archive (read-only)
 # and, for the last two checks, one ROM. The first boots the executable to the main screen, the second hosts a Local game and runs frames, the third checks that a save survives closing.
 # Usage: sh tools/device-smoke/linux-clean.sh [ARCHIVE.tar.gz] [IMAGE] [ROM]
-#   ARCHIVE  default: the newest ~/builds/Tetherwalk-build*-linux.tar.gz, else portal/dist/linux packed on the fly
+#   ARCHIVE  default: the newest ~/builds/Hoennwalk-build*-linux.tar.gz, else portal/dist/linux packed on the fly
 #   IMAGE    default debian:12-slim (glibc 2.36); also run it with ubuntu:22.04 (glibc 2.35) and a newer one before a release
 #   ROM      default ~/roms/Emerald-USA.gba (the ROM checks are skipped, said out loud, when it is missing)
 # Needs docker. Everything it writes goes under $LINUX_CLEAN_SCRATCH (default $TMPDIR/linux-clean); nothing else on this machine is touched.
@@ -24,12 +24,12 @@ check() { # check "name" <command...>
 command -v docker >/dev/null 2>&1 || { say "docker is missing"; exit 2; }
 rm -rf "$SCRATCH"; mkdir -p "$SCRATCH/pkg" "$SCRATCH/roms" "$SCRATCH/home"
 if [ -z "$ARCHIVE" ]; then
-  ARCHIVE=$(ls -t "$HOME"/builds/Tetherwalk-build*-linux.tar.gz 2>/dev/null | head -1 || true)
+  ARCHIVE=$(ls -t "$HOME"/builds/Hoennwalk-build*-linux.tar.gz 2>/dev/null | head -1 || true)
 fi
 if [ -z "$ARCHIVE" ]; then
-  [ -d "$ROOT/portal/dist/linux/Tetherwalk" ] || { say "no archive and no portal/dist/linux (run sh portal/export.sh --linux)"; exit 2; }
+  [ -d "$ROOT/portal/dist/linux/Hoennwalk" ] || { say "no archive and no portal/dist/linux (run sh portal/export.sh --linux)"; exit 2; }
   ARCHIVE="$SCRATCH/packed.tar.gz"
-  (cd "$ROOT/portal/dist/linux" && tar -czf "$ARCHIVE" Tetherwalk)
+  (cd "$ROOT/portal/dist/linux" && tar -czf "$ARCHIVE" Hoennwalk)
 fi
 [ -f "$ARCHIVE" ] || { say "archive not found: $ARCHIVE"; exit 2; }
 tar -xzf "$ARCHIVE" -C "$SCRATCH/pkg"
@@ -45,17 +45,17 @@ run_in() {
   secs="$1"; log="$2"; shift 2
   docker run --rm --user 1000:1000 -e HOME=/srv/p -e XDG_DATA_HOME=/srv/p/.local/share -e XDG_CONFIG_HOME=/srv/p/.config \
     -e COOP_PORTAL_CFG=/srv/p/portal.cfg -e COOP_PORTAL_ROMS=/roms \
-    -v "$SCRATCH/pkg:/app:ro" -v "$SCRATCH/home:/srv/p" -v "$SCRATCH/roms:/roms" -w /app/Tetherwalk "$IMAGE" \
-    timeout "$secs" ./Tetherwalk.sh --headless "$@" >"$log" 2>&1
+    -v "$SCRATCH/pkg:/app:ro" -v "$SCRATCH/home:/srv/p" -v "$SCRATCH/roms:/roms" -w /app/Hoennwalk "$IMAGE" \
+    timeout "$secs" ./Hoennwalk.sh --headless "$@" >"$log" 2>&1
 }
 
 say "== the unpacked archive boots on a clean $IMAGE"
-check "the launcher and the executable are executable" sh -c "test -x '$SCRATCH/pkg/Tetherwalk/Tetherwalk.sh' && test -x '$SCRATCH/pkg/Tetherwalk/Tetherwalk.x86_64'"
+check "the launcher and the executable are executable" sh -c "test -x '$SCRATCH/pkg/Hoennwalk/Hoennwalk.sh' && test -x '$SCRATCH/pkg/Hoennwalk/Hoennwalk.x86_64'"
 run_in 90 "$SCRATCH/boot.log" --quit-after 400
 check "main screen reached ([portal] lobby)" grep -q "\[portal\] lobby" "$SCRATCH/boot.log"
 check "no SCRIPT ERROR / parse error / missing library in the log" sh -c "! grep -E 'SCRIPT ERROR|Parse Error|cannot open shared object|GDExtension.*(failed|error)' '$SCRATCH/boot.log'"
 COOP_PORTAL_SELFTEST=1 docker run --rm --user 1000:1000 -e HOME=/srv/p -e COOP_PORTAL_SELFTEST=1 -e COOP_PORTAL_CFG=/srv/p/selftest.cfg \
-  -v "$SCRATCH/pkg:/app:ro" -v "$SCRATCH/home:/srv/p" -w /app/Tetherwalk "$IMAGE" timeout 90 ./Tetherwalk.sh --headless >"$SCRATCH/selftest.log" 2>&1
+  -v "$SCRATCH/pkg:/app:ro" -v "$SCRATCH/home:/srv/p" -w /app/Hoennwalk "$IMAGE" timeout 90 ./Hoennwalk.sh --headless >"$SCRATCH/selftest.log" 2>&1
 check "extension loads and the lua client is found (SELFTEST)" grep -q "SELFTEST extension=true lua=true" "$SCRATCH/selftest.log"
 
 if [ "$HAVE_ROM" = 1 ]; then

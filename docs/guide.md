@@ -1,6 +1,8 @@
-# Tetherwalk: player's guide
+# Hoennwalk: player's guide
 
-Tetherwalk lets two people play the same Pokémon game together, each on their own device. You walk the same story side by side,
+Hoennwalk is an unofficial, modified version of [Tetherwalk](https://github.com/tetherwalk/tetherwalk). This guide is Tetherwalk's, adapted.
+
+Hoennwalk lets two people play the same Pokémon game together, each on their own device. You walk the same story side by side,
 fight trainers as a pair and share one saved game. The project is in alpha: things still change, and this guide describes the app as it is today.
 
 Detail on every setting: [settings.md](settings.md).
@@ -8,7 +10,7 @@ Detail on every setting: [settings.md](settings.md).
 ## What you need
 
 - **Two devices** with the app: Android phones or tablets, Windows PCs or Linux PCs (64-bit), with the same app version on both. In the alpha the two devices play together over a local connection, close to each other: on the host phone's own hotspot, or on the same home Wi-Fi (or with no internet at all). Online games are being built and are hidden in the app until they are switched on. 
-- **Your own copy of the game.** Tetherwalk contains no game and does not provide, host or point to ROMs. You must own a legal copy and
+- **Your own copy of the game.** Hoennwalk contains no game and does not provide, host or point to ROMs. You must own a legal copy and
   dump it yourself from your cartridge. The app never changes your ROM file: it applies everything while the game runs.
 - For a ROM hack, also **the hack's own patch file**, which you get from the hack's own publisher.
 - A few spare megabytes: each hack keeps a ready-made copy of about 32 MB on the device.
@@ -49,7 +51,7 @@ Extreme+ is on English Emerald, English FireRed rev 0 and Radical Red 4.1, in pa
 LeafGreen, FireRed rev 1 or the translated FireRed.
 
 - **Radical Red 4.1** (a ROM hack of FireRed). You need an English FireRed (USA, Europe, revision 0) and the Radical Red 4.1 patch.
-  Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Tetherwalk; they only gave permission for Tetherwalk to support the hack. Tetherwalk does not include, host or link to Radical Red or its patch. **Beta, with known gaps.** You patch it yourself: the app applies the patch you provide, and never changes your files.
+  Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Hoennwalk; they only gave permission for Tetherwalk to support the hack. Hoennwalk does not include, host or link to Radical Red or its patch. **Beta, with known gaps.** You patch it yourself: the app applies the patch you provide, and never changes your files.
 
 Each hack is supported for the exact version above only. Any other version or hack is refused with "This hack or version is not supported yet."
 Other ROM hacks are not offered. The app and the games are meant to work in every language except Japanese; Japanese ROMs are not supported.
@@ -58,19 +60,17 @@ French, German and Italian are machine translated: the app marks them, and every
 
 ## Install
 
-- **Android:** open the newest entry on the *Releases* page of the Tetherwalk repository on the device and tap the file named
-  `Tetherwalk-build<N>.apk` under *Assets*. Android will ask you to allow installing from that source. Install it on **both** devices.
-  The app needs Android 10 or newer. Because the file does not come from the Play Store, **Google Play Protect** may show a warning such as
-  "App blocked to protect your device" or "Unrecognised app developer": that is expected for any app installed outside the store. If you choose to go on,
-  tap **More details** (or **Details**) and then **Install anyway**; if the screen offers no such button, open Play Protect in the Play Store app
-  and check its scan settings. Install only a file you downloaded from this project's Releases page.
-- **Windows:** download the zipped `Tetherwalk` folder from the same *Releases* page, unzip it anywhere and run `Tetherwalk.exe` inside. Keep the whole folder together: the program needs the files beside it. The program is not signed, so Windows SmartScreen may say "Windows protected your PC": tap **More info**, then **Run anyway**. Install the same build on both devices.
-- **Linux:** download `Tetherwalk-build<N>-linux.tar.gz` from the same *Releases* page, unpack it with `tar -xzf` and run `Tetherwalk/Tetherwalk.sh`. Keep the whole folder together. It needs a 64-bit desktop (glibc 2.31 or newer, X11 or Wayland, OpenGL 3.3 or Vulkan). Install the same build on both devices.
+Hoennwalk has no downloads: build it from the source, as in [steam.md](steam.md#add-it-to-your-build). Both players need the same version, so build
+from the same commit. The ready-made apps are the [official Tetherwalk's](https://github.com/tetherwalk/tetherwalk/releases), without Steam play.
+
+- **Windows:** run `Hoennwalk.exe` in `portal/dist/Hoennwalk`. Keep the whole folder together: the program needs the files beside it.
+- **Linux:** run `Hoennwalk.sh` in `portal/dist/linux/Hoennwalk`. Keep the whole folder together. It needs a 64-bit desktop (X11 or Wayland, OpenGL 3.3 or Vulkan).
 - **iPhone and iPad:** the app does not run on them. An iPhone can only act as a controller through its browser (see "Play with your phone"), which is experimental, and it needs the game to run on a PC.
 
 ### Updating
 
-A build can check for updates by itself, but only if it was made with an update source. **Settings > About > Check for updates** tells you: if it says "Updates are not set up in this build", this one never asks anybody, and nothing updates on its own. Then, to see if there is a newer build, open the *Releases* page of the Tetherwalk repository and compare its newest build number with the version under **Settings > About**. Where a source is set, the app asks once each time it starts, on the main screen and never during a game, and offers the update in a box with **Update** and **Later**. Nothing is downloaded until you press **Update**; the app checks the file, and you finish the install yourself (on Android the system installer asks you, and the first time you may be sent to a page to allow Tetherwalk to install apps, after which you press **Update** again; on Windows you press **Restart now**). These automatic steps have not been tried on a real phone or a real Windows PC yet. To update by hand, download the new file and install it over the old one (on Android, installing a newer APK from the same Releases page over the old app normally keeps your data, but make a copy first; on Windows, unzip the new folder and run it). Both devices must run the same build to play together.
+Nothing updates on its own. To update, get the newest source (`git pull`) and build again; your saves are kept in the app's data folder, not in the program
+folder. Both players must run the same version to play together.
 
 ### Before you uninstall: your saves
 
@@ -138,7 +138,7 @@ Under **Settings > Together** the **Tether** keeps the two players close: nobody
 
 ### Over the internet
 
-The downloads play only between two devices close to each other, as described above. On PC, a portal you build yourself can also play between two homes through Steam (**experimental**): the host presses **Play online with Steam** and the partner types the eight-character code, or accepts an invitation. See [Online play through Steam](steam.md).
+Without Steam, the two devices have to be close to each other, as described above. On PC they can also play between two homes through Steam (**experimental**): the host presses **Play online with Steam** and the partner types the eight-character code, or accepts an invitation. See [Online play through Steam](steam.md).
 
 ### What you see in the game
 
@@ -151,9 +151,9 @@ The downloads play only between two devices close to each other, as described ab
 
 ## Play with your phone
 
-**Experimental.** Any phone with a browser can be a pad for Tetherwalk on a PC, and it shows the game too. There is nothing to install on the phone. The game itself runs on the PC: a phone, an iPhone included, is only the controller.
+**Experimental.** Any phone with a browser can be a pad for Hoennwalk on a PC, and it shows the game too. There is nothing to install on the phone. The game itself runs on the PC: a phone, an iPhone included, is only the controller.
 
-1. Put the PC and the phone on the **same home Wi-Fi** (not a guest network). The first time, the PC's firewall may ask to allow Tetherwalk: allow it on private networks.
+1. Put the PC and the phone on the **same home Wi-Fi** (not a guest network). The first time, the PC's firewall may ask to allow Hoennwalk: allow it on private networks.
 2. On the PC open **Settings > Controls > Controller** and press **Add a phone player**. A QR code and a link appear.
 3. On the phone, scan the QR with the camera, or type the link into the browser. Then tap **Tap to play** (the page follows the phone's language).
 4. The QR closes by itself. Pick your slot with the phone: the D-pad moves, **A** accepts, **B** goes back. The phone shows the game above the keys, or between them when you turn it sideways, and plays its sound; that player's sound leaves the PC's speakers.
@@ -199,7 +199,7 @@ How to save: inside the game, **START > SAVE**, as always. It saves into the slo
 
 ### Getting a save back
 
-The app keeps its own safety copies, next to the saves, in the folder `save_backups` of the app's data folder (on Windows `%APPDATA%\Godot\app_userdata\Tetherwalk`, on Linux `~/.local/share/godot/app_userdata/Tetherwalk`; on Android it is inside the app, so only the report file survives an uninstall). Each saved game has a sub-folder named like its save file, and in it:
+The app keeps its own safety copies, next to the saves, in the folder `save_backups` of the app's data folder (on Windows `%APPDATA%\Godot\app_userdata\Hoennwalk`, on Linux `~/.local/share/godot/app_userdata/Hoennwalk`; on Android it is inside the app, so only the report file survives an uninstall). Each saved game has a sub-folder named like its save file, and in it:
 
 - `<time>-<n>.sav`: a copy made every time you start that game, when the save changed since the last copy. The newest 5 are kept.
 - `deleted-<time>-<n>/`: the game you removed with **Delete game** or **New game with the same rules**: `game.sav` and its `checkpoints` folder. The newest 5 are kept.
@@ -233,21 +233,21 @@ Details of every option: [settings.md](settings.md).
 
 ## Streaming from a phone or tablet
 
-On a phone there is no OBS and no OBS page. What every streaming app on Android can do is share your screen, so Tetherwalk draws a **streamer panel** on its own screen: both teams (icons, levels, HP bars), badges, the fallen and, with the lives rule, the lives. Whatever you share carries it to your viewers, in any app, with no address to paste and nothing to install.
+On a phone there is no OBS and no OBS page. What every streaming app on Android can do is share your screen, so Hoennwalk draws a **streamer panel** on its own screen: both teams (icons, levels, HP bars), badges, the fallen and, with the lives rule, the lives. Whatever you share carries it to your viewers, in any app, with no address to paste and nothing to install.
 
 **Turn it on:** **Settings > Overlays**, at the end of the page, **Streamer panel**. It is off until you turn it on. There you choose whose game it shows (both players, only yours, only your partner's), the full layout (names, levels and HP bars) or the compact one (small icons and the counters), and three optional texts: a **title** (for example Soul Link Nuzlocke), a **name** for the panel instead of "You", and a **call-to-action band** (for example Subscribe). The texts are plain text, up to 32 characters, and they are yours: type nothing and nothing is shown.
 The panel never makes the game picture smaller and never moves your other boxes. Held upright, it sits in the strip between the picture and the touch keys; turned sideways, it sits in a corner of the picture. If a game's Pokémon icons cannot be read, the panel draws empty squares where they go; levels, bars and counters still show.
 
 **With a controller the lower half is free.** While a controller is in use the touch keys hide, and the panel uses the room they leave. Touching the screen brings the keys back, and the panel goes back to the strip above them.
 
-**Go live.** Start the game, then start the live from the app you stream with. Tetherwalk does not stream by itself: it only puts the panel on the screen you share. Which of these your account can use, and what it must have first (followers, age, region, a verified channel), is decided by each platform and changes often: **check in the app**. Tetherwalk names no number.
+**Go live.** Start the game, then start the live from the app you stream with. Hoennwalk does not stream by itself: it only puts the panel on the screen you share. Which of these your account can use, and what it must have first (followers, age, region, a verified channel), is decided by each platform and changes often: **check in the app**. Hoennwalk names no number.
 
-- **TikTok:** LIVE > Mobile Gaming, then pick Tetherwalk as the game or app to show. Whether Mobile Gaming is open to your account: check in the app.
+- **TikTok:** LIVE > Mobile Gaming, then pick Hoennwalk as the game or app to show. Whether Mobile Gaming is open to your account: check in the app.
 - **YouTube:** in the YouTube app, start a live stream and choose **Screencast** to stream your phone's screen. Whether your channel can stream from a phone: check in the app.
 - **Twitch:** the Twitch app has its own mobile game broadcasting. Whether it is open to your account and your phone: check in the app.
-- **PRISM Live Studio** and **Streamlabs:** both are apps that capture the phone's screen and send it to a platform (PRISM's screen mode, Streamlabs' screen capture). Which platforms and options your version offers: check in the app. Their web widgets cannot show Tetherwalk's OBS page, because the phone has none: use the panel.
+- **PRISM Live Studio** and **Streamlabs:** both are apps that capture the phone's screen and send it to a platform (PRISM's screen mode, Streamlabs' screen capture). Which platforms and options your version offers: check in the app. Their web widgets cannot show Hoennwalk's OBS page, because the phone has none: use the panel.
 
-**Share only Tetherwalk (Android 14 and newer).** When the capture asks what to share, choose to share **one app** and pick Tetherwalk. Then your notifications, other apps and the status bar stay off the stream. Not every phone or streaming app shows that choice, and the words differ: check in the app. If you can only share the whole screen, read the next point twice.
+**Share only Hoennwalk (Android 14 and newer).** When the capture asks what to share, choose to share **one app** and pick Hoennwalk. Then your notifications, other apps and the status bar stay off the stream. Not every phone or streaming app shows that choice, and the words differ: check in the app. If you can only share the whole screen, read the next point twice.
 
 **Do Not Disturb.** If the whole screen is shared, anything that pops up (messages, calls, alarms) goes on air with it. Turn on Do Not Disturb before you go live, and keep the screen awake: a locked screen can stop the capture.
 
@@ -257,8 +257,8 @@ The panel never makes the game picture smaller and never moves your other boxes.
 
 ## A warning before you stream
 
-Tetherwalk is a modified-game setup, and some platforms do not accept that. Nintendo's content guidelines for online video exclude content that
-"involves illegally copied or modified game software" or that uses emulators. Because Tetherwalk runs a game inside an emulator and changes it
+Hoennwalk is a modified-game setup, and some platforms do not accept that. Nintendo's content guidelines for online video exclude content that
+"involves illegally copied or modified game software" or that uses emulators. Because Hoennwalk runs a game inside an emulator and changes it
 while it runs, a stream of it may be flagged, muted, demonetised or struck, and your channel is the one that takes it. The risk is yours, not the
 project's, and nobody here can tell you how a given platform or rights holder will treat your stream. This is not legal advice; read the
 current rules of the platform you use, and of the game's publisher, before you go live.
@@ -291,7 +291,7 @@ Then right-click the game capture > **Transform > Edit Transform...** and type t
 These are the frame's own pixels at scale 1 (the frame is 80 x 53.33 rem, 1 rem = 16 px, with a 0.9 rem margin and a 3.6 rem title row above it). If you change the page's **Scale**, every number scales with it.
 A GBA picture is 240 x 160, so 1280 x 853 is 5.33 times its size: in OBS, right-click the game capture > **Scale Filtering > Point** to keep the pixels sharp.
 
-**Capturing the game window.** If you capture the Tetherwalk window with **Window Capture** in OBS, open its properties and set **Capture Method** to **Windows 10 (1903 and up)**.
+**Capturing the game window.** If you capture the Hoennwalk window with **Window Capture** in OBS, open its properties and set **Capture Method** to **Windows 10 (1903 and up)**.
 With the default **Automatic**, the picture of the game window can come out garbled.
 
 ### Vertical scene (TikTok LIVE Studio and other vertical streams)
@@ -312,10 +312,10 @@ Instead of adding the sources and typing the numbers yourself, the portal can bu
 1. In OBS open **Tools > WebSocket Server Settings**, tick **Enable WebSocket server**, and note the **Server Port** (4455 by default). If you tick **Enable Authentication**, pick a password.
 2. In the portal, type the same port and, if you set one, the password. The password is kept only while the portal is open and is never saved to disk: type it again next time.
 3. Press **Find cameras** and pick your camera, or leave **No camera**. Pick where the camera goes (a corner of the game frame, or the side), the canvas (**Landscape** 1920 x 1080 or **Vertical** 1080 x 1920; set the same canvas in OBS under **Settings > Video**), and, if you use one, the address of a Pokélink theme.
-4. Press **Prepare OBS**. The portal makes a scene called **Tetherwalk** (**Tetherwalk vertical** for the vertical canvas) with, from bottom to top: a capture of the Tetherwalk window, your camera, the Tetherwalk overlay and, if you gave one, the theme. Each is placed and sized to fit the overlay's frames.
+4. Press **Prepare OBS**. The portal makes a scene called **Hoennwalk** (**Hoennwalk vertical** for the vertical canvas) with, from bottom to top: a capture of the Hoennwalk window, your camera, the Hoennwalk overlay and, if you gave one, the theme. Each is placed and sized to fit the overlay's frames.
 
 Start the game before pressing the button so the portal can find its window; if it cannot, the capture is still made and you pick the window in its properties.
-The button is safe to press again after you change a choice: it updates its own four sources (named `Tetherwalk game`, `Tetherwalk camera`, `Tetherwalk overlay`, `Tetherwalk theme`, or `Tetherwalk vertical ...`) and never makes a second copy.
+The button is safe to press again after you change a choice: it updates its own four sources (named `Hoennwalk game`, `Hoennwalk camera`, `Hoennwalk overlay`, `Hoennwalk theme`, or `Hoennwalk vertical ...`) and never makes a second copy.
 It does not touch any other source or scene of yours and never deletes anything: a camera or theme you no longer want is only switched off. If you moved or resized one of its sources, pressing the button puts it back.
 If a source of yours already has one of those names, the portal stops and tells you instead of changing it. The page's **Size** option is not used (the scene is always built at scale 1). A canvas of the right shape but another size (1280 x 720) is scaled for you; any other shape is refused with both sizes.
 
@@ -353,21 +353,21 @@ The scene view draws it over everything, at the size of the scene.
 
 - Normal scene: make it **1920 x 1080**. Leave the area where your game capture goes (and any data panel you want to see) transparent. The Game frame's rectangles are in the table above: for example 14, 84, 1280 x 853 in the whole scene.
 - Vertical scene: make a second picture named `frame-vertical.png`, **1080 x 1920**, with the game rectangle at 0, 0, 1080 x 720. Without that file the vertical scene shows no picture frame.
-- **Your frame picture** (a choice under the skin) says how it is used: **On top of the default frame** keeps Tetherwalk's own frame and panels and draws yours over them;
-  **Instead of the default frame** hides Tetherwalk's own frame borders and background, so only your picture and the data panels remain. The choice is carried in the address you copy.
+- **Your frame picture** (a choice under the skin) says how it is used: **On top of the default frame** keeps Hoennwalk's own frame and panels and draws yours over them;
+  **Instead of the default frame** hides Hoennwalk's own frame borders and background, so only your picture and the data panels remain. The choice is carried in the address you copy.
 - If the picture is missing or cannot be loaded, the scene stays as it is and the default frame stays.
 
-Tetherwalk ships no Pokémon, Nintendo or Pokélink art, and nothing in a theme you import is checked for rights: a theme or picture made by someone else is yours to have the right to use.
-If you want a Pokélink theme, you do not need to copy it anywhere: add it to OBS as a separate Browser source on top of (or beside) the Tetherwalk scene (see Pokélink themes below).
+Hoennwalk ships no Pokémon, Nintendo or Pokélink art, and nothing in a theme you import is checked for rights: a theme or picture made by someone else is yours to have the right to use.
+If you want a Pokélink theme, you do not need to copy it anywhere: add it to OBS as a separate Browser source on top of (or beside) the Hoennwalk scene (see Pokélink themes below).
 
 Only CSS and PNG are served. There is no script, no remote address and no other file type: a skin can change how the page looks, never what it does.
 The files are yours: use only pictures you have the right to use. They stay on your computer, are served on `127.0.0.1` only and are never sent to your partner.
 
 ### Pokélink themes (the graphic option)
 
-Tetherwalk's own OBS view stays simple on purpose. If you want richer art, use Pokélink's own themes: Tetherwalk feeds them.
+Hoennwalk's own OBS view stays simple on purpose. If you want richer art, use Pokélink's own themes: Hoennwalk feeds them.
 [Pokélink](https://pokelink.app) is a free fan-made streaming tool by the Pokélink team, with a library of browser-source themes (hosted at `assets.pokelink.xyz`).
-Tetherwalk can send your co-op game to those themes, so a theme can show **both** players' parties, badges and graveyard. No Pokélink program is needed.
+Hoennwalk can send your co-op game to those themes, so a theme can show **both** players' parties, badges and graveyard. No Pokélink program is needed.
 The switch is in **Settings > OBS view**, under the Pokélink heading, and the alpha offers it. Checked in OBS 33: the basic card (`users=P1`) and the mass multiplayer theme both show the team.
 
 1. Turn on the OBS view (above), then turn on **Let Pokélink themes read the OBS view**. It is off by default.
@@ -381,10 +381,10 @@ Types and natures are sent to the themes for FireRed, LeafGreen and Emerald; on 
 The page says how many themes are connected and, if a theme was refused, why (a newer Pokélink format, a page that is not allowed, too many sources).
 Only Pokélink's own site may connect (a theme saved as a file on your computer connects only if you also turn on the OBS page's switch for a theme saved as a file, off by default); the server answers on `127.0.0.1` only and caps the sources at eight.
 
-Pokélink (pokelink.app) is made by the Pokélink team. The themes, their art and the Pokélink name belong to Pokélink and their theme authors; Tetherwalk is not made by the
+Pokélink (pokelink.app) is made by the Pokélink team. The themes, their art and the Pokélink name belong to Pokélink and their theme authors; Hoennwalk is not made by the
 Pokélink team and includes none of their code or art.
 
-**Privacy:** a Pokélink theme is a page from Pokélink's own server; it loads its own scripts (fonts, analytics, error reporting). Tetherwalk sends it only
+**Privacy:** a Pokélink theme is a page from Pokélink's own server; it loads its own scripts (fonts, analytics, error reporting). Hoennwalk sends it only
 what the OBS view shows, on your own computer, and never the room code. Lives and Soul Link pairs are not part of Pokélink themes: only the OBS view itself shows them.
 
 ## Controls
@@ -404,7 +404,7 @@ what the OBS view shows, on your own computer, and never the room code. Lives an
 2. If the app closed by itself, the main screen shows a notice with **See what happened**.
 3. Always say the **version number** (Settings > About, or the bottom of the main screen).
 4. **Report a bug** on the project's GitHub Issues page (Issues > New issue > Bug report): it asks for the steps, the device, the game and the version. **Do not attach a ROM, a patch or a save** to a public report. Open **Settings > About > Public report**: it shows a text with the version, your settings and the last lines of the log, and **no saves, no ROM, no names and no addresses**. Read it, press **Copy the public report**, then **Open the bug form** (it opens the GitHub bug form in your browser; the app sends nothing itself) and paste it there; write what happened in your own words too.
-5. **An idea or a question?** Use GitHub Discussions.
+5. **An idea or a question?** Open an issue in the Hoennwalk repository.
 
 The **public report** is a short text that carries the log and the version only, never a save or the game. This version has no private report: nothing that holds your saves can be exported, so GitHub Issues is the only route.
 
@@ -412,7 +412,7 @@ The **public report** is a short text that carries the log and the version only,
 
 **The app says my file is not a supported ROM.** The file must be an unmodified original (or the exact base game for a hack). A different revision, a trimmed file or a game that is not on the list is refused. The message lists what is accepted.
 
-**Where do I get the ROM or the patch?** Tetherwalk does not provide or point to ROMs. Dump your own cartridge. A hack's patch comes from that hack's own publisher.
+**Where do I get the ROM or the patch?** Hoennwalk does not provide or point to ROMs. Dump your own cartridge. A hack's patch comes from that hack's own publisher.
 
 **Do both of us need the ROM?** Yes. Each device needs its own copy of the game (and the patch, for a hack). Nothing is sent between you except the co-op messages.
 
@@ -430,4 +430,4 @@ The **public report** is a short text that carries the log and the version only,
 
 **Why does the app ask me to accept requests?** A shared rule needs both players to agree. Accept the requests your partner's profile sends, or apply it before they join.
 
-**Is this affiliated with Nintendo, The Pokémon Company or the hack teams?** No. See [DISCLAIMER.md](../DISCLAIMER.md). Tetherwalk is free and open source, and provides no game files.
+**Is this affiliated with Nintendo, The Pokémon Company or the hack teams?** No. See [DISCLAIMER.md](../DISCLAIMER.md). Hoennwalk is free and open source, and provides no game files.

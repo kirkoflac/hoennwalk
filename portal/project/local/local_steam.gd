@@ -119,7 +119,7 @@ func _pick_friend() -> void:
 	for f: Dictionary in list.slice(0, FRIENDS_SHOWN):
 		acts.append({"text": str(f.name), "name": "steam_friend_%s" % f.id, "on": _invite.bind(str(f.id), str(f.name))})
 	acts.append({"text": Lang.t("Cancel"), "cancel": true, "on": func(): pass})
-	var body := Lang.t("No Steam friend is online. Send your partner the code instead.") if list.is_empty() else Lang.t("Only friends who are online are listed. They need Tetherwalk open, with Steam on.")
+	var body := Lang.t("No Steam friend is online. Send your partner the code instead.") if list.is_empty() else Lang.t("Only friends who are online are listed. They need Hoennwalk open, with Steam on.")
 	UI.choice(Lang.t("Invite a Steam friend"), body, acts, {"name": "SteamFriends"})
 
 

@@ -1,6 +1,6 @@
 # Privacy
 
-Tetherwalk has no account, no analytics, no advertising and no telemetry. Over the internet the app sends exactly one thing, and only in
+Hoennwalk has no account, no analytics, no advertising and no telemetry. Over the internet the app sends exactly one thing, and only in
 one case: a request to GitHub, to look for a newer build, if the build has an update source (see "Updates" below). A bug report is never
 sent by the app: you read the text, copy it and post it yourself in your browser (see "Bug and idea reports" below). Nothing
 else leaves your device, except in a build with Steam added (see "Online play through Steam"). The game's own traffic (the relay, voice, the QR code, the OBS view and Pokélink) stays on your own network or your
@@ -56,7 +56,7 @@ final install step is yours (Android's installer asks you; on Windows you choose
 ## The QR scanner (Android)
 
 "Scan to join" uses a QR scanner bundled in the app (ZXing, Apache-2.0). It runs entirely on your phone: it asks for the camera permission,
-reads the code on the device and sends no image or data anywhere; Tetherwalk receives only the text of the code. The app contains no
+reads the code on the device and sends no image or data anywhere; Hoennwalk receives only the text of the code. The app contains no
 Google Play services and no Google component, and nothing is downloaded for scanning.
 
 ## Android permissions
@@ -107,21 +107,19 @@ portal's data folder) are served from your computer to your streaming program an
 If you turn on **Pokélink themes**, a theme that you pasted into your streaming program as a browser source connects to that same local server
 on your computer and reads what the OBS view shows (never the room code). The theme itself is a page from Pokélink's own server
 (`assets.pokelink.xyz`): it loads its own scripts (fonts, analytics, error reporting), and what Pokélink or its providers log about that page load is theirs, not
-Tetherwalk's. Tetherwalk sends nothing to Pokélink. The Android app has no OBS view.
+Hoennwalk's. Hoennwalk sends nothing to Pokélink. The Android app has no OBS view.
 
 ## The streamer panel (phone or tablet)
 
 The app can draw a **streamer panel** over the game (Settings, Overlays; off by default): both teams, badges, the fallen, the lives and three
 short texts you type yourself (a title, a name, a call to action). It is drawn on your own screen and leaves the phone only through the screen
-capture that you start in a streaming app. Tetherwalk itself sends it nowhere, and the texts you type stay on your device. The panel shows no room
+capture that you start in a streaming app. Hoennwalk itself sends it nowhere, and the texts you type stay on your device. The panel shows no room
 code and no real names (it uses "You" and "Partner" unless you type a name), and it asks your partner for nothing beyond the game state the OBS view
-already uses. What a streaming app or a platform records, shows or keeps about the capture is theirs, not Tetherwalk's.
+already uses. What a streaming app or a platform records, shows or keeps about the capture is theirs, not Hoennwalk's.
 
-The app itself runs no service that stores anything about you: there is no account and no database in it, and no public relay. Bug reports,
-ideas and questions go to this repository's GitHub Issues and Discussions, which are GitHub's service. The project website, if you use it,
-has its own legal page and privacy text, which is the reference for the website. **Questions about this page, or a request about
-something you have sent to the project** (for example to have a report you posted removed): open an issue or a discussion at
-https://github.com/tetherwalk/tetherwalk, or use the contact on the website's legal page. No email address is published in this repository.
+The app itself runs no service that stores anything about you: there is no account and no database in it, and no public relay. Bug reports
+go to this repository's GitHub Issues, which are GitHub's service. **Questions about this page, or a request about something you have sent to the
+project** (for example to have a report you posted removed): open an issue at https://github.com/kirkoflac/hoennwalk. No email address is published in this repository.
 
 ## Scope of this page
 

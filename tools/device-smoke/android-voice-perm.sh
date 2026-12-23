@@ -12,14 +12,14 @@
 # The enable scenarios go through the privacy text's own button; after them no recording may be open (no room: nothing listens).
 # VP_KEEP=1 keeps the emulator across runs (boots it only when it is not up, never stops it); without it everything is as described here.
 # Usage: sh tools/device-smoke/android-voice-perm.sh [VOICE_APK] [scenario ...]   (default: the APK of `sh portal/export.sh --android
-#   --voice-test`, portal/dist/android-voice/Tetherwalk-voice-test.apk, and the four scenarios)
+#   --voice-test`, portal/dist/android-voice/Hoennwalk-voice-test.apk, and the four scenarios)
 # Starts its OWN emulator on port VP_PORT (default 5588, serial emulator-5588), addresses it only with `adb -s` / ANDROID_SERIAL, and stops
 # only that one (also on an early exit). Needs the AVD of the other device-smoke scripts (SMOKE_AVD, default bl5b). Exit 0 = green.
 # The proof of the cause: with the old voice_perm.gd the log carries `[voice-perm] signal: permission=android.permission.RECORD_AUDIO ... (compared
 # with RECORD_AUDIO)` and the `accept` scenario is RED;
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/android-common.sh"
-VOICE="${1:-$HERE/../../portal/dist/android-voice/Tetherwalk-voice-test.apk}"
+VOICE="${1:-$HERE/../../portal/dist/android-voice/Hoennwalk-voice-test.apk}"
 [ $# -gt 0 ] && shift
 SCEN="${*:-accept refuse granted mictest}"
 PORT="${VP_PORT:-5588}"

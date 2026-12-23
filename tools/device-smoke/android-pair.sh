@@ -3,7 +3,7 @@
 
 . "$(dirname "$0")/android-common.sh"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-APK="${1:-$SCRATCH/Tetherwalk-smoke-hook.apk}"
+APK="${1:-$SCRATCH/Hoennwalk-smoke-hook.apk}"
 ROM="${2:-$HOME/roms/Emerald-USA.gba}"
 SHA=f3ae088181bf583e55daf962a92bb46f4f1d07b7
 FILES=/data/data/$PKG/files

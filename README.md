@@ -1,28 +1,29 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-  <img src="docs/assets/logo-light.svg" alt="Tetherwalk" width="200">
-</picture>
-
-# Tetherwalk
+# Hoennwalk
 
 ### Two players. Two games. One story, played together.
 
-A free, open-source co-op mod for Game Boy Advance adventures, built on mGBA, an open-source Game Boy Advance core.
-
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square)](LICENSE)
-[![Status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat-square)](docs/stability.md)
-[![CI](https://img.shields.io/github/actions/workflow/status/tetherwalk/tetherwalk/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/tetherwalk/tetherwalk/actions/workflows/ci.yml)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange?style=flat-square)](docs/stability.md)
 [![Built with Godot 4](https://img.shields.io/badge/built%20with-Godot%204-478cbf?style=flat-square&logo=godotengine&logoColor=white)](https://godotengine.org)
 
-[**Website**](https://tetherwalk.com) · [**Download**](https://github.com/tetherwalk/tetherwalk/releases) · [**Docs**](docs/README.md) · [**X**](https://x.com/tetherwalk) · [**Discussions**](https://github.com/tetherwalk/tetherwalk/discussions)
+[**Steam play**](docs/steam.md) · [**Docs**](docs/README.md) · [**The original: Tetherwalk**](https://github.com/tetherwalk/tetherwalk)
 
 </div>
 
 > [!IMPORTANT]
-> **Tetherwalk is in alpha.** Every feature is labelled by how well it is proven, and nothing is labelled Stable yet. No person has
-> finished a full co-op game with it. The downloads do **not offer online play yet**: the two devices connect on your own network.
+> **Hoennwalk is an unofficial, modified version of [Tetherwalk](https://github.com/tetherwalk/tetherwalk)**, a free, open-source co-op mod for Game Boy
+> Advance adventures. It is not made, endorsed or supported by Tetherwalk's author. Please report Hoennwalk's problems
+> [here](https://github.com/kirkoflac/hoennwalk/issues), not to Tetherwalk.
+>
+> **What was changed (since 22 December 2026, by kirkoflac):** online play through Steam on PC was added, and the app was renamed. Everything else
+> is Tetherwalk's work, as of its version 0.1.0-alpha.1 and the changes after it listed in the [changelog](CHANGELOG.md).
+>
+> **It is alpha software.** Nobody has finished a full co-op game with it, and Steam play has not been tried between two homes yet.
+>
+> **There is no download, only source code.** Steam's library is proprietary and is not in this repository. Please do not share a build that
+> contains it: see [Licence](docs/steam.md#licence). For a ready-made app, get the [official Tetherwalk](https://github.com/tetherwalk/tetherwalk/releases), which has no Steam play.
 
 ## What it is
 
@@ -31,6 +32,8 @@ A free, open-source co-op mod for Game Boy Advance adventures, built on mGBA, an
 - **Your own ROM, untouched.** You bring a ROM dumped from a cartridge you own. Nothing of the games is shipped, and the ROM file is never modified: the mod is applied in memory while the game runs.
 
 ## The portal
+
+Recorded in the original Tetherwalk; only the name differs here.
 
 <p align="center">
   <img src="docs/assets/demo-pairing.gif" alt="Two devices pairing in the Tetherwalk portal" width="800">
@@ -44,9 +47,9 @@ A free, open-source co-op mod for Game Boy Advance adventures, built on mGBA, an
 
 ## Quick start
 
-1. **Download** the app for your device from [Releases](https://github.com/tetherwalk/tetherwalk/releases): an Android app (Android 10 or newer), a Windows folder or a Linux archive.
+1. **Build** the app from this source, on Windows or Linux: [docs/steam.md](docs/steam.md#add-it-to-your-build). What you need first is in [CONTRIBUTING](CONTRIBUTING.md#prerequisites).
 2. **Verify your ROM.** Dump it yourself from a cartridge you own; the app checks it against the [supported games](#supported-games) when you pick it.
-3. **Pair.** On one device create a room; on the other join with the code or the QR. Both devices need the same app version and the same network.
+3. **Pair.** On one device create a room; on the other join with the code or the QR. Both devices need the same app version, and either the same network or [Steam](docs/steam.md#play) on both PCs.
 4. **Play.** The [player's guide](docs/guide.md) walks through the first game; every option is in [settings](docs/settings.md).
 
 > [!NOTE]
@@ -90,7 +93,7 @@ The exact ROM dumps are in [`lua/data/roms.lua`](lua/data/roms.lua) and explaine
 <details>
 <summary><strong>Is this legal? Do I need a ROM?</strong></summary>
 
-Tetherwalk ships no ROM, no game patch and no save file. You bring a ROM you dumped yourself from a cartridge you own. The project does not condone piracy and does not help find ROMs. Radical Red is not included or linked either: you apply its patch to your own FireRed.
+Hoennwalk ships no ROM, no game patch and no save file. You bring a ROM you dumped yourself from a cartridge you own. The project does not condone piracy and does not help find ROMs. Radical Red is not included or linked either: you apply its patch to your own FireRed.
 </details>
 
 <details>
@@ -102,7 +105,7 @@ No. The file on disk is only read. The mod writes its code into the in-memory co
 <details>
 <summary><strong>Can we play over the internet?</strong></summary>
 
-Not with the downloads: there the two devices connect over a local network, a phone's own hotspot or the same Wi-Fi. On PC, a build of your own can [play through Steam](docs/steam.md) (experimental, not yet tried between two homes).
+On PC, yes: a build of your own can [play through Steam](docs/steam.md) (experimental, not yet tried between two homes). Otherwise the two devices connect over a local network, a phone's own hotspot or the same Wi-Fi.
 </details>
 
 <details>
@@ -120,15 +123,10 @@ See [PRIVACY](PRIVACY.md).
 <details>
 <summary><strong>Was this made with AI?</strong></summary>
 
-Yes, with assistance. See [My role](#my-role).
+Yes, with assistance. See [Who made it](#who-made-it).
 </details>
 
-## Roadmap
-
-- Online play, so two players do not need to share a network.
-- Evidence for the Stable label: real pairs finishing games on real devices.
-- Moving the Experimental features up as they are tried by people, not only by automated runs.
-- More ROM hacks and more games, once the current ones are proven.
+## More to read
 
 What is proven today, with figures: [testing](docs/testing.md). Why things are the way they are: [decisions](docs/design-principles.md). How it got here: the [changelog](CHANGELOG.md), the [development log](docs/devlog.md) and the [design decisions](docs/design-decisions/README.md).
 
@@ -137,33 +135,36 @@ What is proven today, with figures: [testing](docs/testing.md). Why things are t
 Four languages cooperate: a Lua mod that runs inside mGBA, Thumb code written in C that the mod loads into the game, a Godot 4 app that embeds mGBA, and a Node room relay.
 The diagram, the data flow of a session and the folder map are in [docs/architecture.md](docs/architecture.md). The network protocol is in [docs/protocol.md](docs/protocol.md).
 
-## My role
+## Who made it
 
-Tetherwalk is designed and directed by its author: the product design, the co-op rules, the architecture and the test strategy.
-The code is written with AI assistance ([Claude](https://claude.com/claude-code)) under the author's review, and every change has to pass the automated tests before it is merged.
+Tetherwalk is designed and directed by its author, Mackyw: the product design, the co-op rules, the architecture and the test strategy. Its code is
+written with AI assistance under the author's review. The Steam play added in Hoennwalk was also written with AI
+([Claude](https://claude.com/claude-code)), directed by kirkoflac.
 
 ## Contributing and community
 
-- **Found a bug?** [Open an issue](https://github.com/tetherwalk/tetherwalk/issues/new/choose).
-- **Idea, question or disagreement?** Use [Discussions](https://github.com/tetherwalk/tetherwalk/discussions).
+- **Found a bug?** [Open an issue](https://github.com/kirkoflac/hoennwalk/issues/new/choose).
+- **Is it also in the original Tetherwalk,** without Steam? Then its author would like to know: [Tetherwalk's issues](https://github.com/tetherwalk/tetherwalk/issues/new/choose).
 - **Code?** Read [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Credits
 
+- [Tetherwalk](https://github.com/tetherwalk/tetherwalk) by Mackyw and contributors, which this is a modified version of.
+- [GodotSteam](https://godotsteam.com), which connects Godot to Steam (MIT; downloaded when you build, not included).
 - [mGBA](https://mgba.io) by endrift and contributors, the emulator at the core of the portal.
 - [Godot](https://godotengine.org), the engine of the app.
 - [pret](https://github.com/pret) decompilations, used as a reference for addresses and structures; no code is copied.
-- Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Tetherwalk; they only gave permission for Tetherwalk to support the hack. Tetherwalk does not include, host or link to Radical Red or its patch.
+- Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Hoennwalk; they only gave permission for Tetherwalk to support the hack. Hoennwalk does not include, host or link to Radical Red or its patch.
 
 Third-party components and their licences: `portal/NOTICE.txt`.
 
 ## Licence
 
-Copyright (C) 2026 Mackyw and the Tetherwalk contributors. Free software under the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`): see [LICENSE](LICENSE).
+Copyright (C) 2026 Mackyw and the Tetherwalk contributors; changes in Hoennwalk copyright (C) 2026 kirkoflac. Free software under the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`): see [LICENSE](LICENSE).
 Bundled third-party components (mGBA, Lua, libopus, Monocypher, godot-cpp, Godot, the ZXing 3.5.3 and zxing-android-embedded 4.3.0 QR reader bundled in the APK, two fonts) keep their own licences; the licence texts ship in the app's `licenses/` folder.
 
 ## Disclaimer
 
-Tetherwalk is a fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Game names are used only to say what the mod works with. See [DISCLAIMER](DISCLAIMER.md).
+Hoennwalk is a fan project, not affiliated with or endorsed by Nintendo, Game Freak, Creatures or The Pokémon Company. Game names are used only to say what the mod works with. See [DISCLAIMER](DISCLAIMER.md).
 
-Release notes and known bugs: [RELEASE-alpha.md](RELEASE-alpha.md).
+Release notes and known bugs of the Tetherwalk release this is based on: [RELEASE-alpha.md](RELEASE-alpha.md).

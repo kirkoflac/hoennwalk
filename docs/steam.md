@@ -4,7 +4,7 @@ Two players in different homes can play one game together through Steam. The hos
 accepts an invitation. No port has to be opened on a router. Whether Steam relays the
 connection or lets the two PCs reach each other directly (and so see each other's IP address) follows each player's own Steam setting.
 
-It is **experimental**, for **Windows and Linux PCs**, and **not in the project's downloads**: whoever builds the portal adds it (below).
+It is **experimental**, for **Windows and Linux PCs**, and **only in a copy you build yourself** (below): there is no download.
 Android has no Steam.
 
 ## Add it to your build
@@ -65,10 +65,10 @@ account; host on one, join by code on the other, walk around, fight a trainer, t
 
 ## Licence
 
-Read this before you give a build with Steam in it to anybody. Tetherwalk is GPL-3.0-or-later. GodotSteam is MIT, but Valve's `steam_api`
-library, which it loads, is proprietary. Building and running the two together for yourself is fine under the GPL. **Distributing** them
-together may need an additional permission (GPL section 7) from Tetherwalk's copyright holders, which the project has not given. Valve's
-library also comes under the Steamworks SDK Access Agreement. That is why Steam is not in the repository or in its downloads. This is a
-reading of the licences, not legal advice.
+**Share the source code, not a build with Steam in it.** Hoennwalk is a modified version of [Tetherwalk](https://github.com/tetherwalk/tetherwalk), which is
+GPL-3.0-or-later. GodotSteam is MIT, but Valve's `steam_api` library, which it loads, is proprietary. Building and running the two together for
+yourself is fine under the GPL. **Distributing** them together would need an additional permission (GPL section 7) from Tetherwalk's copyright holder,
+who was asked in December 2026 and **has not given it**. So Hoennwalk has no downloads, and each player builds their own copy. Valve's library
+also comes under the Steamworks SDK Access Agreement. This is a reading of the licences, not legal advice.
 
 How it works on the wire: [protocol.md, "Online play through Steam"](protocol.md#online-play-through-steam). What Steam learns: [PRIVACY](../PRIVACY.md).

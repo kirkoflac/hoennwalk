@@ -161,13 +161,13 @@ func checks() -> void:
 	var kinds_win := ["browser_source", "window_capture", "dshow_input", "xcomposite_input", "v4l2_input", "av_capture_input", "macos-avcapture"]
 	var sp := ObsSetup.spec({"format": "landscape", "preset": "top-right", "os": "Windows", "kinds": kinds_win, "overlay_url": "http://127.0.0.1:38125/view/scene?cam=top-right",
 		"theme_url": "https://example.com/t", "camera_device": "cam-1"})
-	ok("spec_names_and_order", sp.ok and sp.scene == "Tetherwalk" and sp.items.map(func(i): return i.name) == ["Tetherwalk game", "Tetherwalk camera", "Tetherwalk overlay", "Tetherwalk theme"], JSON.stringify(sp))
+	ok("spec_names_and_order", sp.ok and sp.scene == "Hoennwalk" and sp.items.map(func(i): return i.name) == ["Hoennwalk game", "Hoennwalk camera", "Hoennwalk overlay", "Hoennwalk theme"], JSON.stringify(sp))
 	ok("spec_windows_kinds", sp.items[0].kind == "window_capture" and sp.items[0].settings.method == 2 and sp.items[1].kind == "dshow_input" and sp.items[1].settings.video_device_id == "cam-1"
 		and sp.items[2].kind == "browser_source" and sp.items[3].kind == "browser_source")
 	ok("spec_overlay_is_the_whole_canvas", sp.items[2].rect.w == 1920 and sp.items[2].rect.h == 1080 and sp.items[2].settings.width == 1920 and sp.items[2].settings.url.contains("cam=top-right"))
 	ok("spec_game_is_fitted_inside", sp.items[0].bounds == ObsSetup.BOUNDS_INNER and near(sp.items[0].rect.w, 1280.0))
 	var sp_mac := ObsSetup.spec({"format": "vertical", "os": "macOS", "kinds": ["browser_source", "window_capture", "av_capture_input"], "camera_device": "x"})
-	ok("spec_macos_and_vertical", sp_mac.ok and sp_mac.scene == "Tetherwalk vertical" and sp_mac.items[1].kind == "av_capture_input" and sp_mac.items[2].settings.height == 1920)
+	ok("spec_macos_and_vertical", sp_mac.ok and sp_mac.scene == "Hoennwalk vertical" and sp_mac.items[1].kind == "av_capture_input" and sp_mac.items[2].settings.height == 1920)
 	var sp_lin := ObsSetup.spec({"format": "landscape", "os": "Linux", "kinds": ["browser_source", "xcomposite_input", "v4l2_input"], "camera_device": "/dev/video0"})
 	ok("spec_linux_kinds", sp_lin.ok and sp_lin.items[0].kind == "xcomposite_input" and sp_lin.items[1].kind == "v4l2_input" and sp_lin.items[1].settings.device_id == "/dev/video0")
 	var sp_none := ObsSetup.spec({"format": "landscape", "os": "Windows", "kinds": kinds_win})
@@ -182,18 +182,18 @@ func checks() -> void:
 	var empty := ObsSetup.create_requests(sp, {})
 	var types: Array = empty.requests.map(func(q): return q.requestType)
 	ok("create_all_from_nothing", types == ["CreateScene", "CreateInput", "CreateInput", "CreateInput", "CreateInput"], str(types))
-	var have := {"Tetherwalk game": "window_capture", "Tetherwalk camera": "dshow_input", "Tetherwalk overlay": "browser_source", "Tetherwalk theme": "browser_source"}
-	var in_scene := {"Tetherwalk game": 1, "Tetherwalk camera": 2, "Tetherwalk overlay": 3, "Tetherwalk theme": 4}
+	var have := {"Hoennwalk game": "window_capture", "Hoennwalk camera": "dshow_input", "Hoennwalk overlay": "browser_source", "Hoennwalk theme": "browser_source"}
+	var in_scene := {"Hoennwalk game": 1, "Hoennwalk camera": 2, "Hoennwalk overlay": 3, "Hoennwalk theme": 4}
 	var again := ObsSetup.create_requests(sp, {"scene_exists": true, "inputs": have, "scene_items": in_scene})
 	ok("create_nothing_when_it_exists", again.requests.all(func(q): return q.requestType == "SetInputSettings"), str(again))
-	var lost := ObsSetup.create_requests(sp, {"scene_exists": true, "inputs": have, "scene_items": {"Tetherwalk game": 1}})
+	var lost := ObsSetup.create_requests(sp, {"scene_exists": true, "inputs": have, "scene_items": {"Hoennwalk game": 1}})
 	ok("create_puts_a_lost_item_back", lost.requests.filter(func(q): return q.requestType == "CreateSceneItem").size() == 3 and lost.requests.all(func(q): return q.requestType != "CreateInput"))
-	var taken := ObsSetup.create_requests(sp, {"scene_exists": true, "inputs": {"Tetherwalk game": "image_source"}, "scene_items": {}})
-	ok("create_refuses_a_foreign_source_with_our_name", taken.get("error") == "name_taken" and taken.detail == "Tetherwalk game")
+	var taken := ObsSetup.create_requests(sp, {"scene_exists": true, "inputs": {"Hoennwalk game": "image_source"}, "scene_items": {}})
+	ok("create_refuses_a_foreign_source_with_our_name", taken.get("error") == "name_taken" and taken.detail == "Hoennwalk game")
 	var no_cam := ObsSetup.create_requests(sp_none, {})
-	ok("create_skips_what_is_not_wanted", no_cam.requests.size() == 3 and no_cam.requests.all(func(q): return q.requestType != "CreateInput" or q.requestData.inputName != "Tetherwalk camera"))
+	ok("create_skips_what_is_not_wanted", no_cam.requests.size() == 3 and no_cam.requests.all(func(q): return q.requestType != "CreateInput" or q.requestData.inputName != "Hoennwalk camera"))
 	var off_now := ObsSetup.create_requests(sp_none, {"scene_exists": true, "inputs": have, "scene_items": in_scene})
-	ok("create_leaves_an_unwanted_existing_source_alone", off_now.requests.all(func(q): return q.requestData.get("inputName", "") != "Tetherwalk camera"))
+	ok("create_leaves_an_unwanted_existing_source_alone", off_now.requests.all(func(q): return q.requestData.get("inputName", "") != "Hoennwalk camera"))
 	# ---- placing ----
 	var wide := ObsSetup.transform_of(sp.items[1], {"w": 1920, "h": 1080})
 	ok("transform_wide_camera_is_cropped_at_the_sides", wide.boundsType == ObsSetup.BOUNDS_STRETCH and wide.cropLeft == wide.cropRight and wide.cropLeft == 0 and wide.cropTop == 0, JSON.stringify(wide))
@@ -205,20 +205,20 @@ func checks() -> void:
 	ok("transform_unknown_size_scales_to_outer_bounds_and_crops", unknown.boundsType == ObsSetup.BOUNDS_OUTER and unknown.cropToBounds == true)
 	var gt := ObsSetup.transform_of(sp.items[0])
 	ok("transform_game_is_scaled_inside", gt.boundsType == ObsSetup.BOUNDS_INNER and gt.alignment == 5 and near(gt.positionX, 14.4) and near(gt.boundsWidth, 1280.0) and not gt.has("cropToBounds"))
-	var fit := ObsSetup.fit_requests(sp, {"Tetherwalk game": 1, "Tetherwalk overlay": 3})
+	var fit := ObsSetup.fit_requests(sp, {"Hoennwalk game": 1, "Hoennwalk overlay": 3})
 	ok("fit_only_what_is_in_the_scene", fit.size() == 4 and fit.all(func(q): return [1, 3].has(q.requestData.sceneItemId)))
 	# ---- the order ----
 	var rev: Array = []
-	var names := ["Tetherwalk theme", "My chat", "Tetherwalk overlay", "My alert", "Tetherwalk camera", "Tetherwalk game"]
+	var names := ["Hoennwalk theme", "My chat", "Hoennwalk overlay", "My alert", "Hoennwalk camera", "Hoennwalk game"]
 	for i in names.size():
 		rev.append({"sceneItemId": 10 + i, "sceneItemIndex": i, "sourceName": names[i]})
 	var oreq := ObsSetup.order_requests(sp, rev)
 	var after := apply_order(rev, oreq).map(func(x): return x.sourceName)
-	var mine_after := after.filter(func(n): return n.begins_with("Tetherwalk"))
+	var mine_after := after.filter(func(n): return n.begins_with("Hoennwalk"))
 	var user_after := after.filter(func(n): return n.begins_with("My"))
-	ok("order_fixes_our_items", mine_after == ["Tetherwalk game", "Tetherwalk camera", "Tetherwalk overlay", "Tetherwalk theme"] and user_after == ["My chat", "My alert"], str(after))
+	ok("order_fixes_our_items", mine_after == ["Hoennwalk game", "Hoennwalk camera", "Hoennwalk overlay", "Hoennwalk theme"] and user_after == ["My chat", "My alert"], str(after))
 	var fine: Array = []
-	var good := ["Tetherwalk game", "My chat", "Tetherwalk camera", "Tetherwalk overlay", "My alert", "Tetherwalk theme"]
+	var good := ["Hoennwalk game", "My chat", "Hoennwalk camera", "Hoennwalk overlay", "My alert", "Hoennwalk theme"]
 	for i in good.size():
 		fine.append({"sceneItemId": 20 + i, "sceneItemIndex": i, "sourceName": good[i]})
 	ok("order_does_nothing_when_it_is_right", ObsSetup.order_requests(sp, fine).is_empty())
@@ -233,7 +233,7 @@ func checks() -> void:
 	ok("url_vertical", vu.contains("format=vertical") and vu.contains("cam=top-left") and vu.count("cam=") == 1, vu)
 	prefs.set_value("cam", "top-right")
 	ok("url_replaces_the_pages_own_cam", ObsSetup.overlay_url(prefs, "landscape", "side", true).count("cam=") == 0 and ObsSetup.overlay_url(prefs, "landscape", "bottom-right", true).count("cam=") == 1)
-	ok("pick_window", ObsSetup.pick_window([{"itemName": "Notes", "itemValue": "a"}, {"itemName": "Tetherwalk (DEBUG)", "itemValue": "b:c:d"}]) == "b:c:d" and ObsSetup.pick_window([{"itemName": "x", "itemValue": "y"}]) == "")
+	ok("pick_window", ObsSetup.pick_window([{"itemName": "Notes", "itemValue": "a"}, {"itemName": "Hoennwalk (DEBUG)", "itemValue": "b:c:d"}]) == "b:c:d" and ObsSetup.pick_window([{"itemName": "x", "itemValue": "y"}]) == "")
 	# ---- the saved fields ----
 	ok("clean_ws_port", ObsPrefs.clean_ws_port(4455) == 4455 and ObsPrefs.clean_ws_port(0) == 4455 and ObsPrefs.clean_ws_port(70000) == 4455 and ObsPrefs.clean_ws_port("x") == 4455 and ObsPrefs.clean_ws_port(1.0) == 1)
 	ok("clean_theme_url", ObsPrefs.clean_theme_url("https://a.b/c?d=1") == "https://a.b/c?d=1" and ObsPrefs.clean_theme_url("javascript:alert(1)") == "" and ObsPrefs.clean_theme_url("https://a b") == ""
@@ -272,12 +272,12 @@ func checks() -> void:
 	ok("message_per_error_code", msgs_ok)
 	var mc := ObsControl.setup_message({"ok": false, "error": "canvas", "detail": "1920x1080|1080x1920"})
 	var mr := ObsControl.setup_message({"ok": false, "error": "request", "detail": "CreateInput|601|Already exists"})
-	var mn := ObsControl.setup_message({"ok": false, "error": "name_taken", "detail": "Tetherwalk game"})
+	var mn := ObsControl.setup_message({"ok": false, "error": "name_taken", "detail": "Hoennwalk game"})
 	var mk := ObsControl.setup_message({"ok": false, "error": "no_kind", "detail": "camera"})
-	ok("message_with_details", mc.body.contains("1920x1080") and mc.body.contains("1080x1920") and mr.body.contains("CreateInput") and mr.body.contains("601") and mn.body.contains("Tetherwalk game") and mk.body == L.auto_err_no_kind_camera
+	ok("message_with_details", mc.body.contains("1920x1080") and mc.body.contains("1080x1920") and mr.body.contains("CreateInput") and mr.body.contains("601") and mn.body.contains("Hoennwalk game") and mk.body == L.auto_err_no_kind_camera
 		and ObsControl.setup_message({"ok": false, "error": "something_new"}).body == L.auto_err_closed)
-	var done := ObsControl.setup_message({"ok": true, "scene": "Tetherwalk", "created": ["Tetherwalk", "Tetherwalk game"], "updated": [], "notes": ["window", "camera_size"]})
-	ok("message_done", done.title == L.auto_done_title and done.body.contains("Tetherwalk game") and done.body.contains(L.auto_none) and done.body.contains(L.auto_note_window) and done.body.contains(L.auto_note_camera_size))
+	var done := ObsControl.setup_message({"ok": true, "scene": "Hoennwalk", "created": ["Hoennwalk", "Hoennwalk game"], "updated": [], "notes": ["window", "camera_size"]})
+	ok("message_done", done.title == L.auto_done_title and done.body.contains("Hoennwalk game") and done.body.contains(L.auto_none) and done.body.contains(L.auto_note_window) and done.body.contains(L.auto_note_camera_size))
 	# ---- nothing listens: OBS is not running ----
 	var ws := ObsWs.new()
 	var un: Dictionary = await ws.open(9, "")

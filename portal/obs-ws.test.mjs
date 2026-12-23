@@ -24,10 +24,10 @@ const SKIP_GODOT = existsSync(GODOT) ? false : 'no Godot';
 const THEME = 'https://example.com/theme';
 const PRESETS = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'side'];
 const FORMATS = ['landscape', 'vertical'];
-const SCENE = { landscape: 'Tetherwalk', vertical: 'Tetherwalk vertical' };
+const SCENE = { landscape: 'Hoennwalk', vertical: 'Hoennwalk vertical' };
 const OURS = (fmt) => ['game', 'camera', 'overlay', 'theme'].map((k) => `${SCENE[fmt]} ${k}`);
 const DEVICE = DEFAULT_DEVICES[1].itemValue;
-const WINDOW = 'Tetherwalk:Engine:Tetherwalk.exe';
+const WINDOW = 'Hoennwalk:Engine:Hoennwalk.exe';
 const near = (a, b, eps = 0.01) => Math.abs(a - b) <= eps;
 
 // ---- the scenarios: one fake server and one driver case each ----
@@ -60,13 +60,13 @@ for (const format of FORMATS) for (const preset of PRESETS) for (const cam of [t
 }
 await scenario('existing', {}, (f) => { // our scene exists with the player's sources among ours, our overlay on the wrong end and our camera out of the scene
   seedUser(f);
-  f.addScene('Tetherwalk');
-  f.addInput('My logo', 'image_source', { file: 'logo.png' }, 'Tetherwalk');
-  f.addInput('Tetherwalk overlay', 'browser_source', { url: 'http://old.example/', width: 800, height: 600, fps: 60 }, 'Tetherwalk');
-  f.addInput('My frame', 'image_source', { file: 'frame.png' }, 'Tetherwalk');
-  f.addInput('Tetherwalk camera', 'dshow_input', { video_device_id: 'old' });
+  f.addScene('Hoennwalk');
+  f.addInput('My logo', 'image_source', { file: 'logo.png' }, 'Hoennwalk');
+  f.addInput('Hoennwalk overlay', 'browser_source', { url: 'http://old.example/', width: 800, height: 600, fps: 60 }, 'Hoennwalk');
+  f.addInput('My frame', 'image_source', { file: 'frame.png' }, 'Hoennwalk');
+  f.addInput('Hoennwalk camera', 'dshow_input', { video_device_id: 'old' });
 }, { op: 'prepare', format: 'landscape', preset: 'top-left', camera_device: DEVICE, runs: [{}, {}] });
-await scenario('name_taken', {}, (f) => { seedUser(f); f.addInput('Tetherwalk game', 'image_source', { file: 'mine.png' }, 'Main'); }, { op: 'prepare', format: 'landscape' });
+await scenario('name_taken', {}, (f) => { seedUser(f); f.addInput('Hoennwalk game', 'image_source', { file: 'mine.png' }, 'Main'); }, { op: 'prepare', format: 'landscape' });
 await scenario('canvas_scaled', { canvas: { w: 1280, h: 720 } }, null, { op: 'prepare', format: 'landscape', preset: 'bottom-right', camera_device: DEVICE });
 await scenario('canvas_scaled_vertical', { canvas: { w: 720, h: 1280 } }, null, { op: 'prepare', format: 'vertical', preset: 'side', camera_device: DEVICE });
 await scenario('canvas_wrong', { canvas: { w: 1920, h: 1080 } }, null, { op: 'prepare', format: 'vertical' });
@@ -76,13 +76,13 @@ for (const [w, h] of [[640, 480], [1000, 1000], [1920, 1080], [1080, 1920]]) {
   await scenario(`cam_size_${w}x${h}`, { cameraSize: { w, h } }, null, { op: 'prepare', format: 'landscape', preset: 'top-right', camera_device: DEVICE });
 }
 await scenario('no_window', { windows: [{ itemName: '[obs64.exe]: OBS', itemValue: 'OBS:Qt:obs64.exe' }] }, null, { op: 'prepare', format: 'landscape' });
-await scenario('window_kept', {}, (f) => { f.addScene('Tetherwalk'); f.addInput('Tetherwalk game', 'window_capture', { window: 'Mine:Cls:mine.exe', method: 0 }, 'Tetherwalk'); }, { op: 'prepare', format: 'landscape' });
+await scenario('window_kept', {}, (f) => { f.addScene('Hoennwalk'); f.addInput('Hoennwalk game', 'window_capture', { window: 'Mine:Cls:mine.exe', method: 0 }, 'Hoennwalk'); }, { op: 'prepare', format: 'landscape' });
 await scenario('cam_then_none', {}, seedUser, { op: 'prepare', format: 'landscape', preset: 'top-left', runs: [{ camera_device: DEVICE, theme_url: THEME }, { camera_device: '', theme_url: '' }] });
 await scenario('os_linux', { os: 'Linux' }, null, { op: 'prepare', format: 'landscape', preset: 'side', camera_device: '/dev/video2', theme_url: THEME });
 await scenario('os_mac', { os: 'macOS', canvas: V }, null, { op: 'prepare', format: 'vertical', preset: 'top-left', camera_device: 'AVCAM-1' });
 await scenario('os_mac_unversioned_alt', { os: 'macOS', kinds: ['browser_source', 'window_capture', 'macos-avcapture'] }, null, { op: 'prepare', format: 'landscape', camera_device: 'AVCAM-2' });
 await scenario('cameras_probe', {}, seedUser, { op: 'cameras' });
-await scenario('cameras_existing', {}, (f) => { f.addScene('Tetherwalk'); f.addInput('Tetherwalk camera', 'dshow_input', { video_device_id: '' }, 'Tetherwalk'); }, { op: 'cameras' });
+await scenario('cameras_existing', {}, (f) => { f.addScene('Hoennwalk'); f.addInput('Hoennwalk camera', 'dshow_input', { video_device_id: '' }, 'Hoennwalk'); }, { op: 'cameras' });
 await scenario('cameras_linux', { os: 'Linux' }, null, { op: 'cameras' });
 await scenario('cameras_mac', { os: 'macOS' }, null, { op: 'cameras' });
 await scenario('cameras_no_kind', { kinds: ['browser_source', 'window_capture'] }, null, { op: 'cameras' });
@@ -207,7 +207,7 @@ for (const m of matrixIds) {
     const items = sceneItems(st, m.format);
     assert.deepEqual(items.map((it) => it.source), want, 'items bottom to top');
     assert.ok(items.every((it) => it.enabled));
-    assert.deepEqual(Object.keys(st.inputs).filter((k) => k.startsWith('Tetherwalk')).sort(), [...want].sort());
+    assert.deepEqual(Object.keys(st.inputs).filter((k) => k.startsWith('Hoennwalk')).sort(), [...want].sort());
     // kinds and settings
     assert.equal(st.inputs[gname].kind, 'window_capture');
     assert.equal(st.inputs[gname].settings.method, 2); assert.equal(st.inputs[gname].settings.window, WINDOW);
@@ -254,38 +254,38 @@ T('an existing scene: only our sources are fixed, the player\'s stay where they 
   const f = fakes.existing; const st = f.state();
   assert.equal(R('existing', 0).ok, true, JSON.stringify(R('existing', 0))); assert.equal(R('existing', 1).ok, true);
   assert.deepEqual(R('existing', 1).created, []);
-  const items = st.scenes.Tetherwalk.map((it) => it.source);
+  const items = st.scenes.Hoennwalk.map((it) => it.source);
   assert.equal(new Set(items).size, items.length, 'a source twice: ' + items);
-  const mine = items.filter((s) => s.startsWith('Tetherwalk'));
-  assert.deepEqual(mine, ['Tetherwalk game', 'Tetherwalk camera', 'Tetherwalk overlay']);
+  const mine = items.filter((s) => s.startsWith('Hoennwalk'));
+  assert.deepEqual(mine, ['Hoennwalk game', 'Hoennwalk camera', 'Hoennwalk overlay']);
   assert.deepEqual(items.filter((s) => s.startsWith('My')), ['My logo', 'My frame']); // their order
   assert.equal(st.inputs['My logo'].settings.file, 'logo.png'); assert.equal(st.inputs['My frame'].settings.file, 'frame.png');
-  assert.equal(st.inputs['Tetherwalk overlay'].settings.fps, 60, 'a setting the player changed in our source stays');
-  assert.match(st.inputs['Tetherwalk overlay'].settings.url, /cam=top-left/); assert.equal(st.inputs['Tetherwalk overlay'].settings.width, 1920);
-  assert.equal(st.inputs['Tetherwalk camera'].settings.video_device_id, DEVICE);
+  assert.equal(st.inputs['Hoennwalk overlay'].settings.fps, 60, 'a setting the player changed in our source stays');
+  assert.match(st.inputs['Hoennwalk overlay'].settings.url, /cam=top-left/); assert.equal(st.inputs['Hoennwalk overlay'].settings.width, 1920);
+  assert.equal(st.inputs['Hoennwalk camera'].settings.video_device_id, DEVICE);
   assert.deepEqual(f.starts[1], st);
   assert.ok(f.log.every((l) => !/^(Remove|CreateScene$)/.test(l.type)), JSON.stringify(f.log.filter((l) => /^(Remove|CreateScene$)/.test(l.type))));
   assert.deepEqual(st.scenes.Main, f.before.scenes.Main);
 });
 T('a source of the player with one of our names is refused, and nothing was written', () => {
-  const r = R('name_taken'); assert.equal(r.ok, false); assert.equal(r.error, 'name_taken'); assert.equal(r.detail, 'Tetherwalk game');
+  const r = R('name_taken'); assert.equal(r.ok, false); assert.equal(r.error, 'name_taken'); assert.equal(r.detail, 'Hoennwalk game');
   assert.deepEqual(fakes.name_taken.state(), fakes.name_taken.before);
   assert.ok(fakes.name_taken.log.every((l) => !writes.test(l.type)));
 });
-T('a window the player already picked in our game capture is kept; no Tetherwalk window found is a note, not an error', () => {
+T('a window the player already picked in our game capture is kept; no Hoennwalk window found is a note, not an error', () => {
   assert.equal(R('window_kept').ok, true);
-  assert.equal(fakes.window_kept.state().inputs['Tetherwalk game'].settings.window, 'Mine:Cls:mine.exe');
+  assert.equal(fakes.window_kept.state().inputs['Hoennwalk game'].settings.window, 'Mine:Cls:mine.exe');
   assert.equal(R('no_window').ok, true); assert.deepEqual(R('no_window').notes, ['window']);
-  assert.equal(fakes.no_window.state().inputs['Tetherwalk game'].settings.window ?? '', '');
+  assert.equal(fakes.no_window.state().inputs['Hoennwalk game'].settings.window ?? '', '');
 });
 T('a camera or theme that is no longer wanted is switched off, never removed; the overlay drops its camera frame', () => {
   const f = fakes.cam_then_none; const st = f.state();
   assert.equal(R('cam_then_none', 0).ok && R('cam_then_none', 1).ok, true);
-  assert.equal(itemOf(f.starts[1], 'landscape', 'Tetherwalk camera').enabled, true);
-  assert.equal(itemOf(st, 'landscape', 'Tetherwalk camera').enabled, false);
-  assert.equal(itemOf(st, 'landscape', 'Tetherwalk theme').enabled, false);
-  assert.ok(st.inputs['Tetherwalk camera'] && st.inputs['Tetherwalk theme']);
-  assert.equal(new URL(st.inputs['Tetherwalk overlay'].settings.url).searchParams.get('cam'), 'off');
+  assert.equal(itemOf(f.starts[1], 'landscape', 'Hoennwalk camera').enabled, true);
+  assert.equal(itemOf(st, 'landscape', 'Hoennwalk camera').enabled, false);
+  assert.equal(itemOf(st, 'landscape', 'Hoennwalk theme').enabled, false);
+  assert.ok(st.inputs['Hoennwalk camera'] && st.inputs['Hoennwalk theme']);
+  assert.equal(new URL(st.inputs['Hoennwalk overlay'].settings.url).searchParams.get('cam'), 'off');
   assert.ok(f.log.every((l) => !/^Remove/.test(l.type)));
 });
 
@@ -294,14 +294,14 @@ T('a smaller canvas of the same shape gets every rectangle scaled', () => {
   const rc = results.rects[0]['landscape|gba|false|bottom-right'];
   const st = fakes.canvas_scaled.state(); const s = 1280 / 1920;
   assert.equal(R('canvas_scaled').ok, true, JSON.stringify(R('canvas_scaled')));
-  const g = itemOf(st, 'landscape', 'Tetherwalk game').transform; const o = itemOf(st, 'landscape', 'Tetherwalk overlay').transform; const c = itemOf(st, 'landscape', 'Tetherwalk camera').transform;
+  const g = itemOf(st, 'landscape', 'Hoennwalk game').transform; const o = itemOf(st, 'landscape', 'Hoennwalk overlay').transform; const c = itemOf(st, 'landscape', 'Hoennwalk camera').transform;
   assert.ok(near(g.positionX, rc.game.x * s) && near(g.boundsWidth, rc.game.w * s) && near(g.boundsHeight, rc.game.h * s));
   assert.ok(near(o.boundsWidth, 1280) && near(o.boundsHeight, 720));
   assert.ok(near(c.positionX, rc.cam.x * s) && near(c.positionY, rc.cam.y * s) && near(c.boundsWidth, rc.cam.w * s));
-  assert.equal(itemOf(st, 'landscape', 'Tetherwalk overlay') && st.inputs['Tetherwalk overlay'].settings.width, 1920, 'the page itself is still drawn at 1920 x 1080');
+  assert.equal(itemOf(st, 'landscape', 'Hoennwalk overlay') && st.inputs['Hoennwalk overlay'].settings.width, 1920, 'the page itself is still drawn at 1920 x 1080');
   const sv = fakes.canvas_scaled_vertical.state();
   assert.equal(R('canvas_scaled_vertical').ok, true);
-  assert.ok(near(itemOf(sv, 'vertical', 'Tetherwalk vertical overlay').transform.boundsHeight, 1280));
+  assert.ok(near(itemOf(sv, 'vertical', 'Hoennwalk vertical overlay').transform.boundsHeight, 1280));
 });
 T('a canvas of another shape is refused with both sizes, before anything is written', () => {
   for (const id of ['canvas_wrong', 'canvas_odd']) {
@@ -318,7 +318,7 @@ T('a camera of any shape is cropped to the hole\'s shape and stretched onto it (
   for (const [w, h] of [[640, 480], [1000, 1000], [1920, 1080], [1080, 1920]]) {
     const id = `cam_size_${w}x${h}`;
     assert.equal(R(id).ok, true, id);
-    const t = itemOf(fakes[id].state(), 'landscape', 'Tetherwalk camera').transform;
+    const t = itemOf(fakes[id].state(), 'landscape', 'Hoennwalk camera').transform;
     assert.equal(t.boundsType, 'OBS_BOUNDS_STRETCH');
     assert.ok(near(t.boundsWidth, hole.w) && near(t.boundsHeight, hole.h));
     const aspect = (w - t.cropLeft - t.cropRight) / (h - t.cropTop - t.cropBottom);
@@ -329,7 +329,7 @@ T('a camera of any shape is cropped to the hole\'s shape and stretched onto it (
 T('a camera whose size OBS does not know yet is scaled to outer bounds with "crop to bounds", and the player is told', () => {
   assert.equal(R('cam_unknown_size').ok, true);
   assert.deepEqual(R('cam_unknown_size').notes, ['camera_size']);
-  const t = itemOf(fakes.cam_unknown_size.state(), 'landscape', 'Tetherwalk camera').transform;
+  const t = itemOf(fakes.cam_unknown_size.state(), 'landscape', 'Hoennwalk camera').transform;
   assert.equal(t.boundsType, 'OBS_BOUNDS_SCALE_OUTER'); assert.equal(t.cropToBounds, true);
 });
 
@@ -337,13 +337,13 @@ T('a camera whose size OBS does not know yet is scaled to outer bounds with "cro
 T('Linux and macOS use their own input kinds and property names', () => {
   const lx = fakes.os_linux.state(); const mac = fakes.os_mac.state(); const alt = fakes.os_mac_unversioned_alt.state();
   assert.equal(R('os_linux').ok, true, JSON.stringify(R('os_linux')));
-  assert.equal(lx.inputs['Tetherwalk game'].kind, 'xcomposite_input'); assert.equal(lx.inputs['Tetherwalk game'].settings.capture_window, WINDOW);
-  assert.equal(lx.inputs['Tetherwalk camera'].kind, 'v4l2_input'); assert.equal(lx.inputs['Tetherwalk camera'].settings.device_id, '/dev/video2');
+  assert.equal(lx.inputs['Hoennwalk game'].kind, 'xcomposite_input'); assert.equal(lx.inputs['Hoennwalk game'].settings.capture_window, WINDOW);
+  assert.equal(lx.inputs['Hoennwalk camera'].kind, 'v4l2_input'); assert.equal(lx.inputs['Hoennwalk camera'].settings.device_id, '/dev/video2');
   assert.equal(R('os_mac').ok, true, JSON.stringify(R('os_mac')));
-  assert.equal(mac.inputs['Tetherwalk vertical game'].kind, 'window_capture'); assert.equal(mac.inputs['Tetherwalk vertical camera'].kind, 'av_capture_input');
-  assert.equal(mac.inputs['Tetherwalk vertical camera'].settings.device, 'AVCAM-1');
+  assert.equal(mac.inputs['Hoennwalk vertical game'].kind, 'window_capture'); assert.equal(mac.inputs['Hoennwalk vertical camera'].kind, 'av_capture_input');
+  assert.equal(mac.inputs['Hoennwalk vertical camera'].settings.device, 'AVCAM-1');
   assert.equal(R('os_mac_unversioned_alt').ok, true, JSON.stringify(R('os_mac_unversioned_alt')));
-  assert.equal(alt.inputs['Tetherwalk camera'].kind, 'macos-avcapture');
+  assert.equal(alt.inputs['Hoennwalk camera'].kind, 'macos-avcapture');
 });
 
 // ---- the camera list ----

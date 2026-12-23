@@ -1,4 +1,6 @@
-# Tetherwalk documentation
+# Hoennwalk documentation
+
+Hoennwalk is an unofficial, modified version of [Tetherwalk](https://github.com/tetherwalk/tetherwalk). Pages that say Tetherwalk describe the original, which Hoennwalk shares.
 
 | File | Contents |
 |---|---|

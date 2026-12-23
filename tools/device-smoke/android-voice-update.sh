@@ -5,13 +5,13 @@
 # voice test APK goes over it with `adb install -r` (never an uninstall of the app). Checks: one package, versionCode raised, firstInstallTime
 # unchanged, RECORD_AUDIO requested, the marker kept, a launch with no crash.
 # Usage: sh tools/device-smoke/android-voice-update.sh [BETA_APK] [VOICE_APK]
-#   defaults: ~/builds/Tetherwalk-2476.apk and portal/dist/android-voice/Tetherwalk-voice-test.apk
+#   defaults: ~/builds/Hoennwalk-2476.apk and portal/dist/android-voice/Hoennwalk-voice-test.apk
 # Starts its OWN emulator on port VU_PORT (default 5586, serial emulator-5586), addresses it only with `adb -s`, and stops only that one.
 # Exit 0 = green, 2 = the two APKs cannot be an update of each other. Needs the AVD of the other device-smoke scripts (SMOKE_AVD, default bl5b).
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/android-common.sh"
-BETA="${1:-$APKS/Tetherwalk-2476.apk}"
-VOICE="${2:-$HERE/../../portal/dist/android-voice/Tetherwalk-voice-test.apk}"
+BETA="${1:-$APKS/Hoennwalk-2476.apk}"
+VOICE="${2:-$HERE/../../portal/dist/android-voice/Hoennwalk-voice-test.apk}"
 PORT="${VU_PORT:-5586}"
 SER="emulator-$PORT"
 A() { timeout "${SMOKE_ADB_TIMEOUT:-300}" "$ADB_BIN" -s "$SER" "$@"; }

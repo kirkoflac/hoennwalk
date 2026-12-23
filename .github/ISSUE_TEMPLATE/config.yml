@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Ideas and questions
-    url: https://github.com/tetherwalk/tetherwalk/discussions
-    about: Use Discussions. For something that is broken, use the Bug report form instead.
+  - name: The original Tetherwalk
+    url: https://github.com/tetherwalk/tetherwalk
+    about: Hoennwalk is an unofficial, modified version. Report here what goes wrong in Hoennwalk, not there.
   - name: Report a security vulnerability
-    url: https://github.com/tetherwalk/tetherwalk/security/advisories/new
+    url: https://github.com/kirkoflac/hoennwalk/security/advisories/new
     about: Report it privately; do not open a public issue.

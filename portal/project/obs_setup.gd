@@ -14,7 +14,7 @@ const ObsPrefs := preload("res://obs_prefs.gd")
 const ObsWs := preload("res://obs_ws.gd")
 
 const FORMATS: Array[String] = ["landscape", "vertical"]
-const SCENES := {"landscape": "Tetherwalk", "vertical": "Tetherwalk vertical"}
+const SCENES := {"landscape": "Hoennwalk", "vertical": "Hoennwalk vertical"}
 const LAYOUT := {"landscape": {"w": 1920, "h": 1080}, "vertical": {"w": 1080, "h": 1920}} # the overlay's canvas (obs.css .view.scene)
 const PRESETS: Array[String] = ["top-left", "top-right", "bottom-left", "bottom-right", "side"] # the player's camera positions (the URL's cam= values)
 const ASPECT_TOLERANCE := 0.01 # an OBS canvas of the same shape (1280 x 720) gets everything scaled; another shape is refused
@@ -51,8 +51,8 @@ const CAMERA_KINDS := {
 	"Linux": [{"kind": "v4l2_input", "device_prop": "device_id"}],
 }
 const BROWSER_KIND := "browser_source"
-const WINDOW_NEEDLE := "tetherwalk" # the game window is the one whose title says so (lower case); none found = the player picks it in OBS
-const PROBE_NAME := "Tetherwalk camera probe" # a throw-away input made only to list the cameras when OBS has no camera input yet
+const WINDOW_NEEDLE := "hoennwalk" # the game window is the one whose title says so (lower case); none found = the player picks it in OBS
+const PROBE_NAME := "Hoennwalk camera probe" # a throw-away input made only to list the cameras when OBS has no camera input yet
 
 
 static func scene_name(format: String) -> String:
@@ -287,7 +287,7 @@ static func order_requests(sp: Dictionary, items: Array) -> Array:
 	return reqs
 
 
-## The value of the first window whose title says "Tetherwalk" among GetInputPropertiesListPropertyItems' items; "" when none does
+## The value of the first window whose title says "Hoennwalk" among GetInputPropertiesListPropertyItems' items; "" when none does
 static func pick_window(prop_items: Array) -> String:
 	for p in prop_items:
 		if p is Dictionary and str(p.get("itemName", "")).to_lower().contains(WINDOW_NEEDLE):

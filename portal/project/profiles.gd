@@ -346,7 +346,7 @@ static func encode(d: Dictionary) -> String:
 ## Every way a pasted text can fail to be a configuration is one sentence for the player; what exactly was
 ## wrong goes in "raw", for the crash log and the details.
 static func bad_config(raw: String) -> Dictionary:
-	return {"error": Lang.t("That is not a Tetherwalk configuration, or it was cut when copied. Copy it again."), "raw": raw}
+	return {"error": Lang.t("That is not a Hoennwalk configuration, or it was cut when copied. Copy it again."), "raw": raw}
 
 
 ## The text of a string back to the dictionary: {config} or {error} (a sentence for the player). It checks the form and the integrity
@@ -379,7 +379,7 @@ static func check(d: Dictionary) -> Dictionary:
 	if not (schema is int or schema is float) or schema != floorf(schema) or schema < 1:
 		return bad_config("no valid version")
 	if schema > SCHEMA:
-		return {"error": Lang.t("This configuration needs a newer Tetherwalk"), "newer": true, "raw": "format %d, this one reads %d" % [int(schema), SCHEMA]}
+		return {"error": Lang.t("This configuration needs a newer Hoennwalk"), "newer": true, "raw": "format %d, this one reads %d" % [int(schema), SCHEMA]}
 	if not d.get("common", {}) is Dictionary or not d.get("cheats", {}) is Dictionary:
 		return bad_config("not a configuration table")
 	var integrity: Variant = d.get("integrity")

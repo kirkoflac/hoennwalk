@@ -183,7 +183,7 @@ static func signature_of(text: String, github := false) -> String:
 	return str(data.get("signature", ""))
 
 
-## {platform, build} of a release asset named as the release script names it ("Tetherwalk-build2410.apk", "Tetherwalk-build2410-windows.zip");
+## {platform, build} of a release asset named as the release script names it ("Hoennwalk-build2410.apk", "Hoennwalk-build2410-windows.zip");
 ## {} for any other file
 static func _github_asset(a: Variant) -> Dictionary:
 	if not (a is Dictionary):
@@ -258,7 +258,7 @@ static func request_for(s: Dictionary) -> Dictionary:
 		"github":
 			if RegEx.create_from_string("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$").search(url) != null:
 				# not releases/latest, which skips pre-releases; five entries stay well under MAX_MANIFEST
-				return {"url": "https://api.github.com/repos/%s/releases?per_page=5" % url,"headers": ["Accept: application/vnd.github+json", "User-Agent: Tetherwalk"]}
+				return {"url": "https://api.github.com/repos/%s/releases?per_page=5" % url,"headers": ["Accept: application/vnd.github+json", "User-Agent: Hoennwalk"]}
 		"supabase":
 			if url.begins_with("https://") and str(s.get("key", "")) != "":
 				var k: String = s.key
@@ -402,7 +402,7 @@ static func safe_entry(p: String) -> bool:
 	return p != "" and not p.begins_with("/") and not p.contains("..") and not p.contains("\\") and not p.contains(":")
 
 
-## The entries of a Windows zip with the one top-level folder removed when every entry sits in it ("Tetherwalk/x.exe" -> "x.exe")
+## The entries of a Windows zip with the one top-level folder removed when every entry sits in it ("Hoennwalk/x.exe" -> "x.exe")
 static func flatten(entries: Array) -> Dictionary:
 	var files := entries.filter(func(e): return not str(e).ends_with("/"))
 	var prefix := ""
@@ -451,7 +451,7 @@ static func stage_windows(zip_path: String) -> Dictionary:
 
 
 static func exe_name() -> String:
-	return OS.get_executable_path().get_file() if OS.has_feature("windows") else "Tetherwalk.exe"
+	return OS.get_executable_path().get_file() if OS.has_feature("windows") else "Hoennwalk.exe"
 
 
 static func _wipe(path: String) -> void:
@@ -469,7 +469,7 @@ static func _wipe(path: String) -> void:
 static func windows_script(pid: int, staged: String, install_dir: String, exe: String) -> String:
 	var q := func(s: String) -> String: return "'" + s.replace("'", "''") + "'"
 	return "\n".join([
-		"# Written by Tetherwalk's updater: waits for the app to exit, copies the staged update over it, starts it again.",
+		"# Written by Hoennwalk's updater: waits for the app to exit, copies the staged update over it, starts it again.",
 		"$ErrorActionPreference = 'Stop'",
 		"try { Wait-Process -Id %d -Timeout 60 -ErrorAction SilentlyContinue } catch {}" % pid,
 		"Start-Sleep -Milliseconds 500",

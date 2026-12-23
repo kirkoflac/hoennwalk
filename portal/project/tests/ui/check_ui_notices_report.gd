@@ -377,7 +377,7 @@ func report_checks() -> void:
 	var about: Node = sc.about_box
 	ok("about_shows_the_version", about != null and about.find_child("about_version", true, false) != null and about.find_child("about_version", true, false).text.ends_with(" · " + BuildInfo.text()))
 	ok("about_credits_pokelink", about != null and about.find_child("about_version", true, false) != null and about.find_child("about_version", true, false).text.contains("Pokélink themes: pokelink.app. Not affiliated. · "))
-	ok("about_shows_the_radical_red_credit", about != null and about.find_child("about_radical_red_credit", true, false) != null and about.find_child("about_radical_red_credit", true, false).text == Tutorial.DISCLAIMER_AFFILIATION + " Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Tetherwalk; they only gave permission for Tetherwalk to support the hack. Tetherwalk does not include, host or link to Radical Red or its patch.")
+	ok("about_shows_the_radical_red_credit", about != null and about.find_child("about_radical_red_credit", true, false) != null and about.find_child("about_radical_red_credit", true, false).text == Tutorial.DISCLAIMER_AFFILIATION + " Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Hoennwalk; they only gave permission for Tetherwalk to support the hack. Hoennwalk does not include, host or link to Radical Red or its patch.")
 	ok("about_offers_the_report_buttons", about.find_child("report_send", true, false) != null and about.find_child("report_restore", true, false) != null and about.find_child("sav_import", true, false) != null
 		and about.find_child("restore_undo", true, false) == null)
 	# Send: first says what goes, never the ROM

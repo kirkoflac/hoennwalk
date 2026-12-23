@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Tetherwalk or in a game played through it does not work
+description: Something in Hoennwalk or in a game played through it does not work
 title: "[bug] "
 labels: ["bug"]
 body:
@@ -76,7 +76,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Tetherwalk version
+      label: Hoennwalk version
       description: Under Settings > About, or at the bottom of the main screen.
     validations:
       required: true

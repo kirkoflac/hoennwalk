@@ -290,7 +290,7 @@ func read_zip(path: String) -> Dictionary:
 	if not (m.get("format") is float or m.get("format") is int) or int(m.format) < 1:
 		return _bad("no format")
 	if int(m.format) > FORMAT:
-		return {"error": Lang.t("This report was made by a newer Tetherwalk. Update the app first."), "raw": "format %d" % int(m.format)}
+		return {"error": Lang.t("This report was made by a newer Hoennwalk. Update the app first."), "raw": "format %d" % int(m.format)}
 	for e in m.get("files", []):
 		if not e is Dictionary or not files.has(str(e.get("path", ""))):
 			return _bad("missing file " + str(e))
@@ -301,7 +301,7 @@ func read_zip(path: String) -> Dictionary:
 
 
 func _bad(raw: String) -> Dictionary:
-	return {"error": Lang.t("That file is not a Tetherwalk report, or it is damaged."), "raw": raw}
+	return {"error": Lang.t("That file is not a Hoennwalk report, or it is damaged."), "raw": raw}
 
 
 # ---- restoring a bundle ------------------------------------------------------------------------------------------------------------

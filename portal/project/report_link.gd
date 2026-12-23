@@ -10,7 +10,7 @@ const ReportWeb := preload("res://report_web.gd")
 # The public repository the forms live in ("account/name"). The real public repository (to change it, edit
 # this one line (and the default of PUBLIC_REPO in release.sh, which a test keeps equal); the UI checks (tests/ui/) pin the URLs' shape, not the name.
 # Every link to a web form of the project (translation, bug) is built from ISSUES_URL: GitHub Issues is the one place feedback goes.
-const REPO := "tetherwalk/tetherwalk"
+const REPO := "kirkoflac/hoennwalk"
 const ISSUES_URL := "https://github.com/" + REPO + "/issues"
 const FORM := "translation.yml"
 const BUG_FORM := "bug_report.yml" # the public report (report_public.gd) is pasted into this form

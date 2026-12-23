@@ -7,8 +7,8 @@
 # Usage: sh tools/device-smoke/android-testapk.sh [BASE_APK] [OUT_APK]
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SCRATCH="${SMOKE_SCRATCH:-${TMPDIR:-/tmp}/bl5}"
-BASE="${1:-$HOME/builds/Tetherwalk-2158-rc.apk}"
-OUT="${2:-$SCRATCH/Tetherwalk-smoke-hook.apk}"
+BASE="${1:-$HOME/builds/Hoennwalk-2158-rc.apk}"
+OUT="${2:-$SCRATCH/Hoennwalk-smoke-hook.apk}"
 BT=$HOME/Android/Sdk/build-tools/35.0.1
 KS="${SMOKE_KEYSTORE:-$HOME/.android/debug.keystore}"
 W="$SCRATCH/testapk"

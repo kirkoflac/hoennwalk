@@ -33,7 +33,7 @@ test.after(() => {
 });
 
 // Godot's user:// for this app under the scratch data folder (Linux XDG_DATA_HOME, Windows APPDATA)
-const USER = join(tmp, 'godot', 'app_userdata', 'Tetherwalk');
+const USER = join(tmp, 'godot', 'app_userdata', 'Hoennwalk');
 const lockPid = (n) => {
   const p = join(USER, 'seats', `${n}.lock`);
   for (let i = 0; i < 100; i++) {
@@ -106,7 +106,7 @@ test('three windows at most, each seat with its own files, a crashed seat frees 
     config: 'user://portal.cfg', crash: 'user://last_session.json', saves: 'user://saves', checkpoints: 'user://checkpoints',
     reports: 'user://reports', backups: 'user://backups', logs: 'user://logs', cover_save: s1.cover_save, tmp: '.tmp',
   });
-  assert.match(s1.cover_save, /Tetherwalk[\\/]cover\.sav$/);
+  assert.match(s1.cover_save, /Hoennwalk[\\/]cover\.sav$/);
   assert.equal(readFileSync(join(USER, 'portal.cfg'), 'utf8'), before, 'seat 1 settings untouched by the second window');
 
   const c = start();

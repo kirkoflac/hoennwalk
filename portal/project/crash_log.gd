@@ -145,7 +145,7 @@ static func report(exits := "") -> String:
 		return _as_other(&"report", [exits])
 	var crumb := previous.duplicate()
 	crumb.erase("trail")
-	var out := PackedStringArray([BuildInfo.line(), "Tetherwalk crash report", summary(), "Breadcrumb: " + JSON.stringify(crumb)])
+	var out := PackedStringArray([BuildInfo.line(), "Hoennwalk crash report", summary(), "Breadcrumb: " + JSON.stringify(crumb)])
 	var trail: Variant = previous.get("trail", [])
 	if trail is Array and not trail.is_empty():
 		out.append("Last events (seconds since the app started):

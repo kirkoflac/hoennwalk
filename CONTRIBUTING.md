@@ -12,8 +12,8 @@ Thanks for helping. Everything about the project is documented in [docs/](docs/R
 ## Get the code
 
 ```sh
-git clone https://github.com/tetherwalk/tetherwalk.git
-cd tetherwalk
+git clone https://github.com/kirkoflac/hoennwalk.git
+cd hoennwalk
 ```
 
 ## Run the tests

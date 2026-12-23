@@ -122,7 +122,7 @@ func _download() -> void:
 	var wait := UI.choice(Lang.t("Updates"), Lang.t("Downloading the update..."), [
 		{"text": Lang.t("Cancel"), "cancel": true, "name": "update_cancel", "on": _cancel_download.bind(holder, state)},
 	], {"name": "update_progress_dialog"})
-	var res := await UC.download(_tree(), pending.file, "Tetherwalk-update-%s.%s" % [str(pending.version), "apk" if _platform() == "android" else "zip"], holder)
+	var res := await UC.download(_tree(), pending.file, "Hoennwalk-update-%s.%s" % [str(pending.version), "apk" if _platform() == "android" else "zip"], holder)
 	state.over = true
 	if is_instance_valid(wait):
 		wait.cancel()
@@ -153,7 +153,7 @@ func _hand_off(path: String) -> void:
 		if code == "":
 			return # the system installer is open
 		if code == "need_permission":
-			_notice(Lang.t("Allow Tetherwalk to install apps in the screen that opens, then press Update again."))
+			_notice(Lang.t("Allow Hoennwalk to install apps in the screen that opens, then press Update again."))
 		else:
 			_notice(Lang.t("The update could not be installed."))
 		return
@@ -161,7 +161,7 @@ func _hand_off(path: String) -> void:
 	if not st.ok:
 		_notice(Lang.t("The update could not be installed."))
 		return
-	UI.choice(Lang.t("Updates"), Lang.t("The update is ready. Tetherwalk restarts to finish it."), [
+	UI.choice(Lang.t("Updates"), Lang.t("The update is ready. Hoennwalk restarts to finish it."), [
 		{"text": Lang.t("Restart now"), "kind": "primary", "name": "update_restart", "on": _restart},
 		{"text": Lang.t("Later"), "cancel": true, "name": "update_restart_later"},
 	], {"name": "update_ready_dialog"})

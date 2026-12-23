@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Exports the portal, headless. Nothing here is committed (portal/dist/ is git-ignored).
-# Usage: sh portal/export.sh            Windows: portal/dist/Tetherwalk/ with the executable, the extension DLL, the lua/
+# Usage: sh portal/export.sh            Windows: portal/dist/Hoennwalk/ with the executable, the extension DLL, the lua/
 #                                       folder (the client, without its tests) and the licences. Needs sh portal/build.sh.
-#        sh portal/export.sh --android  Android: portal/dist/android/Tetherwalk.apk (arm64-v8a, release engine, signed
+#        sh portal/export.sh --android  Android: portal/dist/android/Hoennwalk.apk (arm64-v8a, release engine, signed
 #                                       with a local debug key; with --release, with the release keystore from TETHERWALK_KEYSTORE*) and the licences. Needs sh portal/build.sh --android. First run downloads JDK 17 (pinned,
 #                                       SHA-256 checked) and Gradle's dependencies.
-#        sh portal/export.sh --android --voice-test the voice test APK (portal/dist/android-voice/Tetherwalk-voice-test.apk, same package as the release): voice and online rooms on,
+#        sh portal/export.sh --android --voice-test the voice test APK (portal/dist/android-voice/Hoennwalk-voice-test.apk, same package as the release): voice and online rooms on,
 #                                       RECORD_AUDIO, COOP_VOICE_TEST_RELAY as the default relay.
 # Both need the Godot 4.7.2 export templates. Variables: GODOT (the console executable), ANDROID_HOME, JAVA17_HOME,
 # COOP_GODOT_ANDROID_SO (--android: a size-optimised libgodot_android.so built by tools/godot-template/build-android.sh, packed
@@ -123,8 +123,8 @@ notices_into_app
 if [ "${1:-}" = "--android" ]; then
   SO=libmgba_godot.android.template_release.arm64.so
   OUT="$P/dist/android"
-  PRESET_NAME=Android APK_NAME=Tetherwalk.apk
-  if [ "$VOICE_TEST" = 1 ]; then OUT="$P/dist/android-voice" PRESET_NAME="Android voice test" APK_NAME=Tetherwalk-voice-test.apk; fi
+  PRESET_NAME=Android APK_NAME=Hoennwalk.apk
+  if [ "$VOICE_TEST" = 1 ]; then OUT="$P/dist/android-voice" PRESET_NAME="Android voice test" APK_NAME=Hoennwalk-voice-test.apk; fi
   if [ "$HOSTWIN" = 1 ]; then SDK=${ANDROID_HOME:-$(cygpath -u "${LOCALAPPDATA:-C:/Users/$USERNAME/AppData/Local}")/Android/Sdk}; else SDK=${ANDROID_HOME:-$HOME/Android/Sdk}; fi
   BT="$SDK/build-tools/35.0.1"
   [ -f "$P/project/bin/$SO" ] || { echo "missing the Android extension: run sh portal/build.sh --android" >&2; exit 1; }
@@ -193,7 +193,7 @@ EOF
   # NIGHT-apk: classes.dex compressed too. With minSdk 29 AGP stores it uncompressed (6.6 MB); deflated it is 2.3 MB. The native
   # libraries are compressed by the preset (gradle_build/compress_native_libraries=true: 75 MB stored, 25 MB deflated).
   gradle="$P/project/android/build/build.gradle"
-  grep -q 'NIGHT-apk' "$gradle" || printf '\n// Tetherwalk (portal/export.sh, NIGHT-apk): compressed classes.dex for a smaller download\nandroid { packagingOptions { dex { useLegacyPackaging true } } }\n' >>"$gradle"
+  grep -q 'NIGHT-apk' "$gradle" || printf '\n// Hoennwalk (portal/export.sh, NIGHT-apk): compressed classes.dex for a smaller download\nandroid { packagingOptions { dex { useLegacyPackaging true } } }\n' >>"$gradle"
   # The engine: the stock one from the build template every time (so an earlier custom engine never lingers), or COOP_GODOT_ANDROID_SO
   # put in its place inside godot-lib's AAR (the Java side of that AAR is the same 4.7.2 source, so only the native library changes).
   AAR="$P/project/android/build/libs/release/godot-lib.template_release.aar"
@@ -312,12 +312,12 @@ EOF
 fi
 
 # ---- Linux -----------------------------------------------------------------------------------------------------------
-# portal/dist/linux/Tetherwalk/: the x86_64 executable (the .pck embedded), the extension .so next to it, lua/ and the licences,
+# portal/dist/linux/Hoennwalk/: the x86_64 executable (the .pck embedded), the extension .so next to it, lua/ and the licences,
 # the same layout as the Windows folder. A Linux host runs the export's own smoke test (headless), so the build is checked here.
 if [ "${1:-}" = "--linux" ]; then
   [ "$HOSTWIN" = 0 ] || { echo "the Linux export needs a Linux host" >&2; exit 1; }
   SO=libmgba_godot.linux.template_release.x86_64.so
-  OUT="$P/dist/linux/Tetherwalk"
+  OUT="$P/dist/linux/Hoennwalk"
   [ -f "$P/project/bin/$SO" ] || { echo "missing the extension: run sh portal/build.sh --linux" >&2; exit 1; }
   [ -f "$TEMPLATES/linux_release.x86_64" ] || { echo "missing export templates: $TEMPLATES" >&2; exit 1; }
   # a library built on a new host links new glibc symbols and fails to load on older distributions: it must come from
@@ -328,21 +328,21 @@ if [ "${1:-}" = "--linux" ]; then
   rm -rf "$P/dist/linux"
   mkdir -p "$OUT"
   "$GODOT" --headless --path "$P/project" --import >/dev/null 2>&1 || true
-  "$GODOT" --headless --path "$P/project" --export-release "Linux" ../dist/linux/Tetherwalk/Tetherwalk.x86_64 >"$P/dist/export-linux.log" 2>&1 || true
-  [ -f "$OUT/Tetherwalk.x86_64" ] || { echo "the export produced no executable; see $P/dist/export-linux.log" >&2; exit 1; }
+  "$GODOT" --headless --path "$P/project" --export-release "Linux" ../dist/linux/Hoennwalk/Hoennwalk.x86_64 >"$P/dist/export-linux.log" 2>&1 || true
+  [ -f "$OUT/Hoennwalk.x86_64" ] || { echo "the export produced no executable; see $P/dist/export-linux.log" >&2; exit 1; }
   [ -f "$OUT/$SO" ] || { echo "the extension .so was not exported next to the executable; see $P/dist/export-linux.log" >&2; exit 1; }
   steam_exported "$OUT" libgodotsteam.linux.template_release.x86_64.so libsteam_api.so
-  chmod +x "$OUT/Tetherwalk.x86_64"
+  chmod +x "$OUT/Hoennwalk.x86_64"
   cp -r "$ROOT/lua" "$OUT/lua"
   rm -rf "$OUT/lua/test"
   for want in data/stub.lua data/bpes/stub.lua data/bpes/names.lua data/bpre/stub.lua data/bpre/names.lua data/bpge/stub.lua data/bpge/names.lua data/bpre1/stub.lua data/bpre1/names.lua data/bprs/stub.lua data/bprs/names.lua data/bprf/stub.lua data/bprf/names.lua data/bprd/stub.lua data/bprd/names.lua data/bpri/stub.lua data/bpri/names.lua data/bpgi/stub.lua data/bpgi/names.lua data/bpgd/stub.lua data/bpgd/names.lua data/bpgf/stub.lua data/bpgf/names.lua data/bpgs/stub.lua data/bpgs/names.lua data/bpge1/stub.lua data/bpge1/names.lua data/bpef/stub.lua data/bped/stub.lua data/bpei/stub.lua; do [ -f "$OUT/lua/$want" ] || { echo "the export lacks lua/$want" >&2; exit 1; }; done
   licences "$OUT"
   # the player starts it by double-click or from a terminal; this launcher keeps the folder as the working directory
-  printf '#!/bin/sh\ncd "$(dirname "$0")" && exec ./Tetherwalk.x86_64 "$@"\n' >"$OUT/Tetherwalk.sh"
-  chmod +x "$OUT/Tetherwalk.sh"
-  st=$(COOP_PORTAL_CFG="$P/dist/selftest-linux.cfg" COOP_PORTAL_SELFTEST=1 "$OUT/Tetherwalk.x86_64" --headless 2>&1 | grep '^SELFTEST' || true)
+  printf '#!/bin/sh\ncd "$(dirname "$0")" && exec ./Hoennwalk.x86_64 "$@"\n' >"$OUT/Hoennwalk.sh"
+  chmod +x "$OUT/Hoennwalk.sh"
+  st=$(COOP_PORTAL_CFG="$P/dist/selftest-linux.cfg" COOP_PORTAL_SELFTEST=1 "$OUT/Hoennwalk.x86_64" --headless 2>&1 | grep '^SELFTEST' || true)
   case "$st" in
-    "SELFTEST extension=true lua=true path="*"/dist/linux/Tetherwalk/lua/coop_main.lua") ;;
+    "SELFTEST extension=true lua=true path="*"/dist/linux/Hoennwalk/lua/coop_main.lua") ;;
     *) echo "export smoke test failed: $st" >&2; exit 1 ;;
   esac
   echo "exported: $OUT"
@@ -353,7 +353,7 @@ fi
 
 # ---- Windows ---------------------------------------------------------------------------------------------------------
 DLL=libmgba_godot.windows.template_release.x86_64.dll
-OUT="$P/dist/Tetherwalk"
+OUT="$P/dist/Hoennwalk"
 [ -f "$P/project/bin/$DLL" ] || { echo "missing the extension: run sh portal/build.sh" >&2; exit 1; }
 [ -f "$TEMPLATES/windows_release_x86_64.exe" ] || { echo "missing export templates: $TEMPLATES" >&2; exit 1; }
 
@@ -361,8 +361,8 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 # register the extension and the scripts (a fresh clone has no .godot yet)
 "$GODOT" --headless --path "$P/project" --import >/dev/null 2>&1 || true
-"$GODOT" --headless --path "$P/project" --export-release "Windows Desktop" ../dist/Tetherwalk/Tetherwalk.exe >"$P/dist/export.log" 2>&1 || true
-[ -f "$OUT/Tetherwalk.exe" ] || { echo "the export produced no executable; see $P/dist/export.log" >&2; exit 1; }
+"$GODOT" --headless --path "$P/project" --export-release "Windows Desktop" ../dist/Hoennwalk/Hoennwalk.exe >"$P/dist/export.log" 2>&1 || true
+[ -f "$OUT/Hoennwalk.exe" ] || { echo "the export produced no executable; see $P/dist/export.log" >&2; exit 1; }
 [ -f "$OUT/$DLL" ] || { echo "the extension DLL was not exported next to the executable; see $P/dist/export.log" >&2; exit 1; }
 steam_exported "$OUT" libgodotsteam.windows.template_release.x86_64.dll steam_api64.dll
 
@@ -375,13 +375,13 @@ licences "$OUT"
 
 # smoke test of the export itself: the extension loads and the shipped client is found next to the executable
 if [ "$HOSTWIN" = 1 ]; then
-  st=$(COOP_PORTAL_CFG="$P/dist/selftest.cfg" COOP_PORTAL_SELFTEST=1 "$OUT/Tetherwalk.exe" --headless 2>&1 | grep '^SELFTEST' || true)
+  st=$(COOP_PORTAL_CFG="$P/dist/selftest.cfg" COOP_PORTAL_SELFTEST=1 "$OUT/Hoennwalk.exe" --headless 2>&1 | grep '^SELFTEST' || true)
   case "$st" in
-    "SELFTEST extension=true lua=true path="*"/dist/Tetherwalk/lua/coop_main.lua") ;;
+    "SELFTEST extension=true lua=true path="*"/dist/Hoennwalk/lua/coop_main.lua") ;;
     *) echo "export smoke test failed: $st" >&2; exit 1 ;;
   esac
 else
-  echo "WARNING: the export smoke test (runs Tetherwalk.exe) was SKIPPED: a Linux host cannot run a Windows executable; run it on Windows" >&2
+  echo "WARNING: the export smoke test (runs Hoennwalk.exe) was SKIPPED: a Linux host cannot run a Windows executable; run it on Windows" >&2
 fi
 
 echo "exported: $OUT"

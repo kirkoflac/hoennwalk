@@ -31,10 +31,10 @@ func _fill_about(box: VBoxContainer) -> void:
 	# the Pokélink credit and the version share the first note's label, and the Radical Red credit shares the affiliation note's:
 	# a label of their own each pushes the page past a 1440p window (tests/ui/check_ui_scale_languages.gd desktop_*_no_scroll),
 	# and the report note below is kept to one line to pay for the rest
-	var who = scr._rows._note(Lang.t("Tetherwalk. An independent fan project.") + " " + Lang.t("Pokélink themes: pokelink.app. Not affiliated.") + " · " + BuildInfo.text())
+	var who = scr._rows._note(Lang.t("Hoennwalk. An unofficial, modified version of Tetherwalk.") + " " + Lang.t("Pokélink themes: pokelink.app. Not affiliated.") + " · " + BuildInfo.text())
 	who.name = "about_version"
 	box.add_child(who)
-	var rr = scr._rows._note(Lang.t(Tutorial.DISCLAIMER_AFFILIATION) + " " + Lang.t("Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Tetherwalk; they only gave permission for Tetherwalk to support the hack. Tetherwalk does not include, host or link to Radical Red or its patch."))
+	var rr = scr._rows._note(Lang.t(Tutorial.DISCLAIMER_AFFILIATION) + " " + Lang.t("Radical Red is made by Soupercell and the Radical Red team. They are not affiliated with Hoennwalk; they only gave permission for Tetherwalk to support the hack. Hoennwalk does not include, host or link to Radical Red or its patch."))
 	rr.name = "about_radical_red_credit"
 	box.add_child(rr)
 	var beta = UI.button(Lang.t("Show the alpha notice"), func(): BetaNotice.open(scr, func(): scr.send_report()) if BetaScope.report_bundle_offered() else BetaNotice.open(scr)) # the first launch's notice again; its backup button opens the report's own prompt

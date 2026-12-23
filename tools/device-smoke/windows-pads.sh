@@ -10,21 +10,21 @@
 #   P2 killed with SIGKILL          no clean exit: its lock and pads file stay; wine has no /proc check, so only seats.gd STALE_S frees
 #                                   the claim: B returns to P1 within STALE_S plus a margin (the seconds are printed)
 #   P3 starts (no tick)             takes the dead window's seat and does NOT inherit its claim: P3 reacts to no pad, P1 keeps B
-# Usage: sh tools/device-smoke/windows-pads.sh [TEST_EXE_DIR]   (default portal/dist/Tetherwalk, from sh portal/export.sh)
+# Usage: sh tools/device-smoke/windows-pads.sh [TEST_EXE_DIR]   (default portal/dist/Hoennwalk, from sh portal/export.sh)
 . "$(dirname "$0")/android-common.sh"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-TEST="${1:-$ROOT/portal/dist/Tetherwalk}"
+TEST="${1:-$ROOT/portal/dist/Hoennwalk}"
 STALE_S=5
 MARGIN_S=4
 export WINEPREFIX="$SCRATCH/wineprefix-pads" WINEDEBUG=-all
 unset COOP_PORTAL_CFG COOP_PORTAL_SELFTEST # a window takes its seat only without them (main.gd _ready)
 say "== each window its own pad: three real processes under wine on one prefix"
-[ -f "$TEST/Tetherwalk.exe" ] || { say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; }
+[ -f "$TEST/Hoennwalk.exe" ] || { say "  FAIL  no test build at $TEST (run sh portal/export.sh)"; exit 2; }
 rm -rf "$WINEPREFIX"; mkdir -p "$SCRATCH"
 PIDS=""
 start_win() { # start_win LOG [args]: a process in its own process group (killed whole, wine children included); its group id in $GROUP
   log="$1"; shift
-  (cd "$TEST" && exec setsid wine64 Tetherwalk.exe --headless --smoke=pad-probe "$@" >"$log" 2>&1) &
+  (cd "$TEST" && exec setsid wine64 Hoennwalk.exe --headless --smoke=pad-probe "$@" >"$log" 2>&1) &
   GROUP=$! # setsid makes the process its own group leader: the group id is its pid
   PIDS="$PIDS $GROUP"
 }

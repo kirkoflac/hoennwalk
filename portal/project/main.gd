@@ -338,7 +338,7 @@ func _ready() -> void:
 	SetupAssistant.migrate(cfg) # a player who saw the old tutorial or first-run dialog is set up already (rides along with the next save)
 	Settings.migrate_ui_size(cfg) # the UI size default depends on the device now; the marker rides along with the next save of the cfg
 	if seat_no() > 1 and seat == 0: # the players tell their windows apart (seat 1 keeps the plain name; a hosted seat's title is the shell's)
-		get_window().title = Lang.t("Tetherwalk, window %d") % Seats.seat
+		get_window().title = Lang.t("Hoennwalk, window %d") % Seats.seat
 	env = OS.get_environment("COOP_PORTAL_ROMS") # the headless UI check uses a scratch library
 	if env != "":
 		library.dir = env
@@ -485,7 +485,7 @@ func _seats_full() -> void:
 	theme = UITheme.build()
 	var pg := UI.page(560, 8)
 	var box: VBoxContainer = pg[1]
-	box.add_child(UI.label(Lang.t("Tetherwalk is already open in %d windows, the most this computer allows. Close one of them, then open this one again.") % Seats.MAX))
+	box.add_child(UI.label(Lang.t("Hoennwalk is already open in %d windows, the most this computer allows. Close one of them, then open this one again.") % Seats.MAX))
 	box.add_child(UI.button(Lang.t("Close"), func(): get_tree().quit(), "primary"))
 	add_child(pg[0])
 	if OS.get_environment("COOP_SEATS_PROBE").is_valid_int():

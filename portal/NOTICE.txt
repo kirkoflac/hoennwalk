@@ -1,5 +1,9 @@
-Tetherwalk: third-party components
-===================================
+Hoennwalk: third-party components
+==================================
+
+Hoennwalk is an unofficial, modified version of Tetherwalk (https://github.com/tetherwalk/tetherwalk),
+Copyright (C) 2026 Mackyw and the Tetherwalk contributors, GPL-3.0-or-later. Modified since 2026-12-22 by kirkoflac:
+online play through Steam, and the name. Source code: https://github.com/kirkoflac/hoennwalk
 
 This program is a Godot 4 application that embeds mGBA, an open-source Game Boy Advance core. It contains no game: you bring your own ROM
 (it is only read, never modified).

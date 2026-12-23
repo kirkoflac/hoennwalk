@@ -1,6 +1,7 @@
 # Changelog
 
-All notable changes to Tetherwalk are listed here, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This is the changelog of Hoennwalk, an unofficial, modified version of Tetherwalk, and of the Tetherwalk versions it is based on.
+All notable changes are listed here, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The first public repository is published as a single commit, so this file and the [development log](docs/devlog.md) tell the history that
 commit does not carry. The reasoning behind the main technical choices is in [design decisions](docs/design-decisions/README.md).
 
@@ -9,11 +10,12 @@ commit does not carry. The reasoning behind the main technical choices is in [de
 Changes since the first alpha. They are in the source only: the downloads are still 0.1.0-alpha.1.
 
 ### Added
-- Online play through Steam on PC (experimental), with a code or an invitation, for those who add it to their own build: [docs/steam.md](docs/steam.md).
+- **Hoennwalk only, 2026-12-22:** online play through Steam on PC (experimental), with a code or an invitation, for those who add it to their own build: [docs/steam.md](docs/steam.md).
 - `server/load.mjs` measures how many rooms one relay carries on your computer: the delay between two players, and the relay's CPU and memory.
 - Relay tests that send damaged messages while a healthy pair keeps playing.
 
 ### Changed
+- **Hoennwalk only, 2026-12-22:** the app is called Hoennwalk, keeps its saves in a folder of its own, and sends its bug reports to its own repository.
 - An address that already holds its 5 rooms can open a new one when one of them has been empty for 10 minutes with no delivery waiting: the
   room empty the longest makes way.
 - The Node relay counts an IPv6 address by its /64 in the per-address limits.

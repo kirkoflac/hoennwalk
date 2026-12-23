@@ -23,7 +23,7 @@ const WINDOW_PROP = { window_capture: 'window', xcomposite_input: 'capture_windo
 const DEVICE_PROP = { dshow_input: 'video_device_id', v4l2_input: 'device_id', av_capture_input: 'device', 'macos-avcapture': 'device' };
 const BOUNDS = ['OBS_BOUNDS_NONE', 'OBS_BOUNDS_STRETCH', 'OBS_BOUNDS_SCALE_INNER', 'OBS_BOUNDS_SCALE_OUTER', 'OBS_BOUNDS_SCALE_TO_WIDTH', 'OBS_BOUNDS_SCALE_TO_HEIGHT', 'OBS_BOUNDS_MAX_ONLY'];
 export const DEFAULT_DEVICES = [{ itemName: 'Integrated Camera', itemValue: 'Integrated Camera:\\\\?\\usb#vid_0bda&pid_5634#0001' }, { itemName: 'Studio Webcam HD', itemValue: 'Studio Webcam HD:\\\\?\\usb#vid_046d&pid_085b#0002' }];
-export const DEFAULT_WINDOWS = [{ itemName: '[obs64.exe]: OBS 30.2', itemValue: 'OBS 30.2:Qt6QWindowIcon:obs64.exe' }, { itemName: '[Tetherwalk.exe]: Tetherwalk', itemValue: 'Tetherwalk:Engine:Tetherwalk.exe' }];
+export const DEFAULT_WINDOWS = [{ itemName: '[obs64.exe]: OBS 30.2', itemValue: 'OBS 30.2:Qt6QWindowIcon:obs64.exe' }, { itemName: '[Hoennwalk.exe]: Hoennwalk', itemValue: 'Hoennwalk:Engine:Hoennwalk.exe' }];
 
 class ObsError extends Error {
   constructor(code, comment) { super(comment); this.code = code; }

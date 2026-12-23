@@ -19,7 +19,7 @@ const PARTNER := "Bartolome"
 
 const SAMPLE := """[portal] settings: send report
 Loading /home/name.perez/Games/Pokemon Emerald (U).gba
-ERROR: cannot open C:\\Users\\name Perez\\AppData\\Roaming\\Godot\\app_userdata\\Tetherwalk\\saves\\0123456789abcdef0123456789abcdef01234567.sav
+ERROR: cannot open C:\\Users\\name Perez\\AppData\\Roaming\\Godot\\app_userdata\\Hoennwalk\\saves\\0123456789abcdef0123456789abcdef01234567.sav
 at res://main.gd:1234 in _play
 copy /storage/emulated/0/Download/emerald-backup.sav and /data/user/0/org.example.app/files/portal.cfg
 user://saves/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.sav

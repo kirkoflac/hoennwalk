@@ -29,7 +29,7 @@ for (const [what, p, fix] of [['Godot', GODOT, 'set GODOT'], ...(UI_ONLY ? [] : 
 mkdirSync(OUT, { recursive: true });
 const save = join(OUT, 'game.sav');
 rmSync(save, { force: true }); // a blank flash every run
-// Each run gets its own Godot user://. Godot keeps user:// per app name ("Tetherwalk"), so every worktree,
+// Each run gets its own Godot user://. Godot keeps user:// per app name ("Hoennwalk"), so every worktree,
 // every check run and the real portal on this machine shared one folder: two checks at once (two worktrees' pre-push,
 // check.sh beside a bench run) wiped each other's scratch ROMs, crash markers and settings, and the UI check failed once and
 // passed on the rerun. Godot builds user:// from XDG_DATA_HOME (Linux) or APPDATA (Windows); this folder is new each run

@@ -3,8 +3,8 @@
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/android-common.sh"
-NEW="${1:-$APKS/Tetherwalk-2158-rc.apk}"
-OLD="${2:-$APKS/Tetherwalk-2148-rc.apk}"
+NEW="${1:-$APKS/Hoennwalk-2158-rc.apk}"
+OLD="${2:-$APKS/Hoennwalk-2148-rc.apk}"
 emu_start || exit 1
 
 say "A1 fresh install of $(basename "$NEW")"

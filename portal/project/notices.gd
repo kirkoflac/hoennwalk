@@ -149,7 +149,7 @@ static func spec(id: String, p := {}) -> Dictionary:
 			acts = [_a("again", Lang.t("Add the ROM again..."), "primary"), _a("cancel", Lang.t("Cancel"), "", true)]
 		"D3":
 			t = Lang.t("Another app is using the game's port")
-			b = Lang.t("Port %d is taken, perhaps by another copy of Tetherwalk. Close it and try again.") % int(p.get("port", 0))
+			b = Lang.t("Port %d is taken, perhaps by another copy of Hoennwalk. Close it and try again.") % int(p.get("port", 0))
 			acts = [_a("retry", Lang.t("Try again"), "primary"), _a("cancel", Lang.t("Cancel"), "", true)]
 		"D4":
 			t = Lang.t("That file is not a ROM this app plays")
@@ -303,7 +303,7 @@ static func spec(id: String, p := {}) -> Dictionary:
 				b += Lang.t(" (%d of them are shared: as a guest you send the host a request for each)") % int(p.shared)
 			acts = [_a("apply", Lang.t("Apply"), "primary"), _a("see", Lang.t("See the changes")), _a("cancel", Lang.t("Cancel"), "", true)]
 		"D38":
-			t = Lang.t("This configuration needs a newer Tetherwalk")
+			t = Lang.t("This configuration needs a newer Hoennwalk")
 			b = Lang.t("Update the app, then import it again.")
 			acts = [_a("ok", Lang.t("OK"), "primary", true)]
 		"D39":
