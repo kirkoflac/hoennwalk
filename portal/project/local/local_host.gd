@@ -87,6 +87,8 @@ func _host_here() -> void:
 		Notices.open("D3", scr, {"port": Portal.LOCAL_PORT}, {"retry": scr._host_here})
 		return
 	var addrs := Portal.lan_addresses()
+	if addrs.is_empty() and scr.host_only and scr.steam != null:
+		addrs = ["127.0.0.1"] # no network of its own to show, but Steam may still reach a partner
 	if addrs.is_empty():
 		Notices.open("D25", scr, {"hide": [] if _can_open_settings() else ["settings"]}, {"settings": func(): scr._open_settings("wifi"), "retry": scr._host_here})
 		return
@@ -157,6 +159,7 @@ func _show_room_host(ssid: String, password: String, server: String) -> void:
 		var wifi = scr._label(Lang.t("Wi-Fi: %s · password: %s") % [ssid, password], "DimLabel")
 		wifi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		scr.host_box.add_child(wifi)
+	scr._steam.build_host(scr.host_box)
 	var start = scr._button(Lang.t("Start the game"), scr._start_hosted)
 	start.name = "host_start"
 	scr.host_box.add_child(start)

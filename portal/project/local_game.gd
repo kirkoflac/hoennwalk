@@ -34,6 +34,7 @@ const JoinGame := preload("res://join_game.gd")
 const LocalHost := preload("res://local/local_host.gd")
 const LocalContinue := preload("res://local/local_continue.gd")
 const LocalPages := preload("res://local/local_pages.gd")
+const LocalSteam := preload("res://local/local_steam.gd")
 
 const JOIN_MIN := 112 # the Join button's least width (it keeps its label whole, whatever the field beside it asks for)
 const WIDE_MAX := 1040 # the page's width, in two columns (from the expanded class: UIScale.size_class)...
@@ -134,6 +135,9 @@ var _cont_addr_tried := false
 var _host: LocalHost = LocalHost.new(self)
 var _cont: LocalContinue = LocalContinue.new(self)
 var _pages: LocalPages = LocalPages.new(self)
+var _steam: LocalSteam = LocalSteam.new(self)
+var steam: Object = null # main.gd's steam_link.gd, null when this build has no Steam; set before setup
+var steam_open: Callable # main.gd's: (room code) -> String, opens the room of this host screen to a partner on Steam ("" = started)
 
 # plugin: the Android plugin (the check passes a stand-in); by default Android's LocalHotspot singleton, if there is one.
 func setup(start_relay_fn: Callable, on_local_fn: Callable, last_server: String, plugin: Object = null, play_check_fn: Callable = Callable(),
@@ -143,6 +147,7 @@ func setup(start_relay_fn: Callable, on_local_fn: Callable, last_server: String,
 	play_check = play_check_fn
 	on_pair = on_pair_fn
 	pairing = saved_pairing if valid_pairing(saved_pairing) else {}
+	_steam.listen()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var safe := SafeFrame.new()
@@ -413,7 +418,7 @@ func _join(server: String, room: String, wifi := {}) -> void:
 	_start_looking()
 	main_box.hide()
 	wait_box.show()
-	wait_host.text = Lang.t("Host: %s") % _pair.server if srv.host != "" else Lang.t("Looking for the host on this Wi-Fi...")
+	wait_host.text = "Steam" if _steam.on_steam() else Lang.t("Host: %s") % _pair.server if srv.host != "" else Lang.t("Looking for the host on this Wi-Fi...")
 	join_status.text = ""
 
 
@@ -435,7 +440,7 @@ func _start_looking() -> void:
 	scan_button.hide()
 	code_button.hide()
 	_stop_finding()
-	if find_port > 0:
+	if find_port > 0 and not _steam.on_steam(): # through Steam the host is not on this network: nobody here may answer for it
 		_find = LanFind.new(find_port, int(_look_host.port), find_to if not find_to.is_empty() else LanFind.targets(Portal.lan_addresses()))
 	set_process(true)
 
@@ -475,7 +480,9 @@ func _give_up() -> void:
 	var state := str(_last_look.get("state", "unreachable"))
 	wait_note.text = give_up_text(state, str(_pair.get("ssid", "")) != "")
 	CrashLog.note("local game", "gave up waiting (%s)" % _last_look.get("state", "no answer"))
-	if state != "waiting" and state != "full": # the host's phone never answered: a dialog with the ways on
+	if _steam.on_steam() and state == "unreachable":
+		wait_note.text = LocalSteam.why_text("no_answer")
+	elif state != "waiting" and state != "full": # the host's phone never answered: a dialog with the ways on
 		Notices.open("D29", self, {"details": str(_last_look.get("why", ""))}, {"retry": _start_looking, "scan": func():
 			if continue_guest and not _in_code: # the card stays: only the wait ends, the scan then joins
 				waiting = false
@@ -515,7 +522,7 @@ func _process(_delta: float) -> void:
 	if _find != null:
 		_found(_find.poll(now))
 	if _probe == null and now >= _next_probe_ms and _look_host.host != "":
-		_probe = Probe.new(_look_host.host, _look_host.port, Portal.with_key(str(_look_host.room), str(_look_host.get("key", ""))).replace("*", ""), reach_timeout_ms, my_name)
+		_probe = Probe.new(_look_host.host, _look_host.port, Portal.with_key(str(_look_host.room), str(_look_host.get("key", ""))).replace("*", ""), LocalSteam.REACH_MS if _steam.on_steam() else reach_timeout_ms, my_name)
 	if _probe != null:
 		_probe.poll()
 		if not _probe.result.is_empty():
@@ -540,12 +547,12 @@ func _on_look(r: Dictionary) -> void:
 			pairing = _pair.duplicate()
 			pairing.erase("key") # the room's key is new at every start: Rejoin looks the host up again by the pair id, never with an old key
 			pairing["pair"] = JoinGame.clean_pair(str(join_target.get("pair", "")))
-			if on_pair.is_valid():
+			if on_pair.is_valid() and not _steam.on_steam(): # the address of a Steam game is a port of this run: the save file finds it again
 				on_pair.call(pairing.duplicate())
 		"full":
 			wait_note.text = Lang.t("That game already has two players.")
 		"unreachable":
-			wait_note.text = str(r.why)
+			wait_note.text = str(r.why) if not _steam.on_steam() else Lang.t("Connecting through Steam...")
 		_:
 			wait_note.text = ""
 
@@ -656,6 +663,7 @@ func _free_room() -> void:
 
 # Back to the phone's own network when this screen took the host's Wi-Fi and no game was started with it.
 func _release_wifi() -> void:
+	_steam.cancel()
 	if _wifi_held and hotspot:
 		hotspot.release_wifi()
 	_wifi_held = false
@@ -771,6 +779,8 @@ func _search_code(code: String) -> void:
 		room_edit.grab_focus()
 		return
 	_code = code
+	if _steam.search(code):
+		return
 	join_status.text = ""
 	_stop_finding()
 	searching = true

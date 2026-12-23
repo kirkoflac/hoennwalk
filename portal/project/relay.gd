@@ -53,6 +53,9 @@ var alive_ms := 45000 # a room whose seats were all silent this long is not "the
 # joined with it may come back from the same address without it (the client's own reconnect sends only the code and its seat).
 const KEY_LEN := 14
 var loopback_is_local := true # false only in a check: its clients dial from 127.0.0.1 and stand for other phones
+# Lines that come in from this device but carry a partner who plays through Steam (steam_link.gd): local port of the line -> who it is. Such a
+# client is never this device's own game (it needs the secret and cannot take the host's seat); read once, when the line is taken.
+var tunnels := {}
 var log_line := func(_m: String) -> void: pass
 # code -> { n: 2|3, seats: [Client|null, Client|null(Client|null)] (seat 0 is the host), saved: the last joint save of each seat,
 #           q: the deliveries waiting for each seat ({id, b, from, line}), next: their last id, empty: tick when it
@@ -78,6 +81,7 @@ class Client: # compared by reference
 	var last := Time.get_ticks_msec()
 	var heard := Time.get_ticks_msec() # the last time this client sent something (last also counts what was sent to it)
 	var closing := false
+	var via := "" # who is at the far end of a tunnel (Relay.tunnels), "" for a plain connection
 	var view = null # a viewer connection (view {room, seat}): {code, seat, pub, last, pending, next}; it holds no seat
 	var out := PackedByteArray() # what this client has not taken yet, in order (never a blocking write: the host's app would freeze)
 	var closing_since := 0 # tick of the first poll that saw `closing`
@@ -120,6 +124,9 @@ func poll() -> void:
 		peer.set_no_delay(true)
 		var c := Client.new()
 		c.peer = peer
+		c.via = str(tunnels.get(peer.get_connected_port(), "")) if not tunnels.is_empty() and _loopback(peer.get_connected_host()) else ""
+		if c.via != "":
+			tunnels.erase(peer.get_connected_port())
 		_clients.append(c)
 	for c: Client in _clients.duplicate():
 		var peer := c.peer
@@ -615,10 +622,16 @@ func release_room(code: String) -> void:
 
 # A client connected from this device itself (the host's own game dials 127.0.0.1)
 func _is_local(c: Client) -> bool:
-	if not loopback_is_local:
-		return false
-	var h := c.peer.get_connected_host()
+	return loopback_is_local and c.via == "" and _loopback(c.peer.get_connected_host())
+
+
+static func _loopback(h: String) -> bool:
 	return h == "127.0.0.1" or h == "::1" or h.ends_with(":127.0.0.1")
+
+
+# Where a client's trust is kept: its address, or the player behind a tunnel (every tunnel has this device's address)
+func _from(c: Client) -> String:
+	return c.via if c.via != "" else c.peer.get_connected_host()
 
 
 # The room's secret, as the host shows it in its QR and its beacon answers (a random KEY_LEN-letter string of ALPHABET)
@@ -648,7 +661,7 @@ func _key_ok(r: Dictionary, key: String) -> bool:
 func _authorised(c: Client, r: Dictionary, key: String) -> bool:
 	if _is_local(c):
 		return true
-	var ip := c.peer.get_connected_host()
+	var ip := _from(c)
 	if key != "":
 		if not _key_ok(r, key):
 			return false
@@ -713,6 +726,8 @@ func _voice_open(bind: String) -> void:
 func _same_device(c: Client) -> bool:
 	if not loopback_is_local:
 		return false
+	if c.via != "": # a tunnel carries the game's line only: voice is UDP, so its seat counts as one voice cannot reach
+		return true
 	var h := c.peer.get_connected_host()
 	return _is_local(c) or IP.get_local_addresses().has(h)
 

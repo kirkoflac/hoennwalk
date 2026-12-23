@@ -8,6 +8,7 @@ extends RefCounted
 const Lang := preload("res://lang.gd")
 const Notices := preload("res://notices.gd")
 const OptionRow := preload("res://option_row.gd")
+const SteamPlay := preload("res://screens/steam_play.gd")
 const Settings := preload("res://settings.gd")
 const UI := preload("res://ui.gd")
 const UITheme := preload("res://ui_theme.gd")
@@ -72,7 +73,25 @@ func _fill_network(box: VBoxContainer) -> void:
 	row.add_child(_local_server_row())
 	box.add_child(row)
 	scr._controls._pref_rows(box, UiPrefs.rows(["clipboard_code"]), UiPrefs.get_value, UiPrefs.set_value, "ui/", scr.PAGE_NETWORK)
+	if SteamPlay.offered(): # this build carries Steam (portal/steam.sh)
+		_steam_row(box)
 	scr._voice._fill_voice(box)
+
+
+func _steam_row(box: VBoxContainer) -> void:
+	var holder := {}
+	var spec := {"id": "steam_on", "kind": "bool", "label": Lang.t("Connect to Steam at the start"), "default": false, "scope": Lang.t("This device"),
+		"desc": Lang.t("A friend's invitation only reaches you while the portal is connected to Steam. Steam then shows you as playing. It turns on the first time you play through Steam; a change here counts from the next start.")}
+	spec.commit = func(v: Variant):
+		scr.cfg.set_value("steam", "on", v == true)
+		preload("res://portal.gd").save_cfg(scr.cfg, scr.config_path)
+		if holder.h.has("show"):
+			holder.h.show.call(v == true)
+	var h: Dictionary = OptionRow.build(spec)
+	holder.h = h
+	h.show.call(scr.cfg.get_value("steam", "on", false) == true)
+	box.add_child(h.node)
+	scr._nav._reg("steam_on", h.node, Lang.t("Connect to Steam at the start"), scr.PAGE_NETWORK)
 
 
 # The local game's server (the Local game screen's address field starts from it): host or host:port, stored as soon as it is valid

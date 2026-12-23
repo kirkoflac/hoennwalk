@@ -3,7 +3,7 @@
 Tetherwalk has no account, no analytics, no advertising and no telemetry. Over the internet the app sends exactly one thing, and only in
 one case: a request to GitHub, to look for a newer build, if the build has an update source (see "Updates" below). A bug report is never
 sent by the app: you read the text, copy it and post it yourself in your browser (see "Bug and idea reports" below). Nothing
-else leaves your device. The game's own traffic (the relay, voice, the QR code, the OBS view and Pokélink) stays on your own network or your
+else leaves your device, except in a build with Steam added (see "Online play through Steam"). The game's own traffic (the relay, voice, the QR code, the OBS view and Pokélink) stays on your own network or your
 own computer; on Android, the QR scanner is bundled in the app and runs on the phone (see "The QR scanner"). This page
 describes the software in this repository, and whoever runs a relay is responsible for the machine it runs on. The project's website, if you
 use it, has its own legal page and privacy text.
@@ -31,6 +31,18 @@ The host the relay runs on (a VPS, a router, a container platform) may keep its 
 In **Local game** mode the relay runs on one of the two devices, on your own network, and the game's own traffic between the two devices
 never leaves that network. The two exceptions that can reach the internet in a build, neither of them part of the game's traffic, are
 described next.
+
+## Online play through Steam (PC, optional)
+
+The project's downloads do not contain Steam. A build that [adds it](docs/steam.md) contacts Steam only after you first host, join or accept an
+invitation through it; from then on also when the portal opens, unless you turn off **Settings > Network > Connect to Steam at the start**.
+
+- **Steam (Valve)** sees your account, that you are playing (as Spacewar, unless the build has its own application ID), the lobby you
+  open, whom you invite and whom you connect to. The game's traffic travels encrypted over Steam's network. Valve's own privacy policy applies.
+- **Anybody searching Steam's lobbies** can find an open game's lobby: it holds the first half of the code and the host's Steam ID, never the second half.
+- **Your partner** sees your Steam account and the name you play under. The portal leaves Steam's routing at its defaults: whether
+  the two PCs may connect directly, and so see each other's IP address, follows your own Steam setting for sharing it.
+- **On your device** the save file keeps the partner's Steam ID, so that Continue needs no code.
 
 ## Updates
 

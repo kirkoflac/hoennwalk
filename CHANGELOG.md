@@ -9,6 +9,7 @@ commit does not carry. The reasoning behind the main technical choices is in [de
 Changes since the first alpha. They are in the source only: the downloads are still 0.1.0-alpha.1.
 
 ### Added
+- Online play through Steam on PC (experimental), with a code or an invitation, for those who add it to their own build: [docs/steam.md](docs/steam.md).
 - `server/load.mjs` measures how many rooms one relay carries on your computer: the delay between two players, and the relay's CPU and memory.
 - Relay tests that send damaged messages while a healthy pair keeps playing.
 

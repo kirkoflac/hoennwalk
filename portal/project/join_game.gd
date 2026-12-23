@@ -167,6 +167,10 @@ static func join(store: SlotStore, cfg: ConfigFile, sha1: String, game_name: Str
 	var host_name := SlotStore.clean_name(str(found_info.get("gname", "")))
 	var patch := {"role": "guest", "addr": str(found_info.get("server", "")),
 		"hotspot": str(found_info.get("ssid", "")) != ""} # A game joined through a hotspot's QR is rejoined with a scan, not by looking on a Wi-Fi
+	if str(found_info.get("steam", "")) != "": # joined through Steam: the host is found again by its Steam id, and the address was a port of this run
+		patch["steam"] = str(found_info.steam)
+		patch.erase("addr")
+		patch.erase("hotspot")
 	if host_name != "":
 		patch["name"] = host_name
 	elif not reuse:
@@ -241,7 +245,7 @@ static func continue_plan(rec: Dictionary) -> Dictionary:
 	if role != ROLE_HOST and role != ROLE_GUEST:
 		role = ROLE_GUEST if str(rec.get("addr", "")) != "" else ROLE_HOST
 	return {"role": role, "partner": SlotStore.clean_name(str(rec.get("partner", ""))), "pair": str(rec.get("pair", "")),
-		"addr": str(rec.get("addr", "")), "hotspot": bool(rec.get("hotspot", false))}
+		"addr": str(rec.get("addr", "")), "hotspot": bool(rec.get("hotspot", false)), "steam": str(rec.get("steam", ""))}
 
 
 ## The line both sides show while the other phone is awaited

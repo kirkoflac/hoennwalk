@@ -136,9 +136,9 @@ Two separate windows of the portal on one PC share the pads this way: the first 
 
 Under **Settings > Together** the **Tether** keeps the two players close: nobody can walk more than the number of tiles you pick (2 to 12) away from the other, but anyone can step back. Doors and map changes take the partner along, and if the tether stays stretched for a while the Menu offers a **Go to my partner** button. It works the same on two devices.
 
-### Over the internet (not available yet)
+### Over the internet
 
-The alpha plays only between two devices close to each other, as described above. Playing from different homes comes in a later release, and nothing in the app lets you try it now.
+The downloads play only between two devices close to each other, as described above. On PC, a portal you build yourself can also play between two homes through Steam (**experimental**): the host presses **Play online with Steam** and the partner types the eight-character code, or accepts an invitation. See [Online play through Steam](steam.md).
 
 ### What you see in the game
 

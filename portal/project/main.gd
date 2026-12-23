@@ -286,6 +286,7 @@ var hotspot_asked := false # ...and a restart was asked
 
 # Screen controllers: each owns one screen's build and update code and reaches main's state through `m`.
 const SmokeDriver := preload("res://screens/smoke_driver.gd")
+const SteamPlay := preload("res://screens/steam_play.gd")
 const LobbyScreen := preload("res://screens/lobby_screen.gd")
 const LobbyGames := preload("res://screens/lobby_games.gd")
 const LobbyPlay := preload("res://screens/lobby_play.gd")
@@ -297,6 +298,7 @@ const GamePanels := preload("res://screens/game_panels.gd")
 const GameFlow := preload("res://screens/game_flow.gd")
 const BoxesPanel := preload("res://screens/boxes_panel.gd")
 var smoke_ctl := SmokeDriver.new(self)
+var steam_ctl := SteamPlay.new(self)
 var lobby_ctl := LobbyScreen.new(self)
 var games_ctl := LobbyGames.new(self)
 var play_ctl := LobbyPlay.new(self)
@@ -416,6 +418,7 @@ func _ready() -> void:
 		lobby_ctl._show_setup() # its end shows the release notice
 	else:
 		lobby_ctl._maybe_beta_notice()
+	steam_ctl.start()
 	smoke_ctl._smoke_entry()
 
 var _smoke_keys := -1 # the keys a smoke action holds (-1: none, the player's own keys); read in _process
@@ -641,6 +644,7 @@ static func pair_of_view(v: Dictionary) -> String:
 
 func _process(delta: float) -> void:
 	_as_seat()
+	steam_ctl.poll()
 	if relay:
 		relay.poll()
 	if beacon:

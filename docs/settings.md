@@ -597,6 +597,8 @@ at the defaults the game, the portal and the messages are unchanged.
 - **Allow a local theme file** (`[obs] local_theme`, OBS page, off by default): the OBS WebSocket accepts the Pokelink site's origin
   only; with this on it also accepts the `null` origin of a theme opened from a local file. Turning it off closes the open sockets.
 - The phone pad's code backs an address off after a wrong code (1, 2, 4... s, up to 300 s; a right code clears it).
+- **Connect to Steam at the start** (`[steam] on`, Network page, only in a build with [Steam](steam.md); off until you first play through it):
+  a friend's invitation reaches you only while the portal is connected to Steam, and Steam then shows you as playing. A change counts from the next start.
 - About has a **Licenses and notices** button (the packed NOTICE.txt and licenses, read-only). Data stays on the device and reports
   are sent only on Send. The Local game's join secret is described in `docs/protocol.md`.
 

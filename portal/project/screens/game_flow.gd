@@ -123,6 +123,7 @@ func _quit_to_lobby() -> void:
 	shell.obs_ctl.game_left()
 	shell.core.unload() # runs the client's shutdown callbacks and flushes the battery save
 	shell.core = null
+	shell.steam_ctl.game_left()
 	shell.play_ctl._release_wifi() # only now: the client's socket was closed while the host could still hear it (else its seat stays taken)
 	shell.game_wifi = {}
 	shell.game_hotspot = false
@@ -412,6 +413,7 @@ func _note_guest(room: String) -> void:
 	if shell.relay == null or not shell.relay.has_room(room) or shell.playing_slot <= 0 or shell.settings.sha1 == "":
 		return
 	JoinGame.note_guest(shell.roms_ctl._slot_store(), shell.cfg, shell.settings.sha1, shell.playing_slot, shell.relay.guest_name(room))
+	shell.steam_ctl.note_guest(shell.settings.sha1, shell.playing_slot)
 	shell.games_ctl._fill_games()
 
 # a guest's game slot takes the host's rules every time the guest takes a new "ru" (host_cfg.n moves), so the

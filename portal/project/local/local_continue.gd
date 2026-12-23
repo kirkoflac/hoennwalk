@@ -52,6 +52,7 @@ func _begin_continue() -> void:
 		scr._find = LanFind.new(scr.find_port, scr.join_port, scr.find_to if not scr.find_to.is_empty() else LanFind.targets(Portal.lan_addresses()), "", pair)
 	else: # no pair id (an old save file): there is no beacon ask to make
 		scr._search_ms -= int(scr.find_limit_s * 1000.0) + 1 # nothing to look with: the answer is the card below
+	scr._steam.continue_too()
 	CrashLog.note("local game", "continue: looking for the host")
 	scr.set_process(true)
 
@@ -74,6 +75,7 @@ func _poll_continue() -> void:
 
 
 func _continue_found(server: String, room: String, key := "", gname := "") -> void:
+	scr._steam.cancel()
 	scr.continuing = false
 	scr._cont_probe = null
 	scr._stop_finding()
@@ -85,6 +87,9 @@ func _continue_failed() -> void:
 	scr.continuing = false
 	scr._cont_probe = null
 	scr._stop_finding()
+	if scr._steam.looking: # Steam takes longer than the Wi-Fi: its answer decides
+		scr.wait_note.text = Lang.t("Looking for the game on Steam")
+		return
 	var partner = str(scr.continue_plan.get("partner", ""))
 	scr.wait_dots.hide()
 	if scr.hotspot != null and bool(scr.continue_plan.get("hotspot", false)):

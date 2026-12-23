@@ -22,7 +22,7 @@ A free, open-source co-op mod for Game Boy Advance adventures, built on mGBA, an
 
 > [!IMPORTANT]
 > **Tetherwalk is in alpha.** Every feature is labelled by how well it is proven, and nothing is labelled Stable yet. No person has
-> finished a full co-op game with it. Online play is **not offered yet**: the two devices connect on your own network.
+> finished a full co-op game with it. The downloads do **not offer online play yet**: the two devices connect on your own network.
 
 ## What it is
 
@@ -82,6 +82,7 @@ The exact ROM dumps are in [`lua/data/roms.lua`](lua/data/roms.lua) and explaine
 | Extreme+ difficulty | Experimental |
 | Randomizer, voice chat (PC only for now), speed x2-x4 | Experimental |
 | Android build | Experimental |
+| Online play through Steam (PC, [added to your own build](docs/steam.md)) | Experimental |
 | Online rooms | Not offered yet |
 
 ## FAQ
@@ -101,7 +102,7 @@ No. The file on disk is only read. The mod writes its code into the in-memory co
 <details>
 <summary><strong>Can we play over the internet?</strong></summary>
 
-Not yet. Today the two devices connect over a local network: a phone's own hotspot or the same Wi-Fi. Online play is on the roadmap.
+Not with the downloads: there the two devices connect over a local network, a phone's own hotspot or the same Wi-Fi. On PC, a build of your own can [play through Steam](docs/steam.md) (experimental, not yet tried between two homes).
 </details>
 
 <details>

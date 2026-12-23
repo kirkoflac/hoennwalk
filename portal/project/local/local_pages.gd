@@ -98,6 +98,8 @@ func _build_join_only() -> void:
 	if scr.hotspot:
 		scr.code_box.add_child(UI.capped(UI.button(Lang.t("Scan the QR"), scr._scan), scr.TEXT_MAX))
 	scr.code_box.add_child(UI.capped(UI.label(Lang.t("On the same home Wi-Fi, the code is enough. If the other phone made a hotspot, scan its QR: the code alone cannot find it."), "DimLabel"), scr.TEXT_MAX))
+	if scr.steam != null:
+		scr.code_box.add_child(UI.capped(UI.label(Lang.t("A partner anywhere else gives you an eight-character Steam code. Type it here, with Steam running."), "DimLabel"), scr.TEXT_MAX))
 	scr.join_status = scr._label("", "DimLabel")
 	scr.code_box.add_child(scr.join_status)
 	scr.kb_spacer = Control.new()

@@ -34,6 +34,9 @@ portal/dist/
 # Android: the Gradle build template Godot installs, the plugin AAR, and keystores
 portal/project/android/
 portal/project/addons/local_hotspot/bin/
+
+# GodotSteam and the Steam library (portal/steam.sh)
+portal/project/addons/godotsteam/
 *.keystore
 *.jks
 *.apk

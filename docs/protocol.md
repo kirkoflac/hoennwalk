@@ -183,6 +183,34 @@ asked "Join?" (after the battle, if one is on). Joining calls `coop.switch(code,
 and joins the host's, in the same emulator, with the game as it is in RAM. The host's beacon, on a pair `find` with `alone`, tells its player
 once per session that the partner plays alone.
 
+### Online play through Steam
+
+Optional, PC only ([steam.md](steam.md)). Steam replaces only the wire. The host's game and relay are those of a Local game; the guest's client dials
+a port of its own device (`127.0.0.1`), and the portal carries the bytes of that TCP line, unread and in order, over a Steam peer-to-peer connection
+to the host, which passes them to its relay. Nothing in this document changes for the messages inside. Code: `steam_link.gd`, `steam_tunnel.gd`.
+
+**Finding the host.** The host opens an invisible lobby (found by searches, not shown to friends) with the data `tetherwalk` = 1, `tw_host` (its
+Steam ID) and `tw_code` (the first 4 of the code's 8 characters), and listens on virtual port 7. The guest searches by `tw_code`, by the
+`tw_host` its save file remembers, or reads the lobby of an invitation. It never enters the lobby. If two hosts answer to one code it stops and sends nothing.
+
+**The greeting.** The first message of every connection is the guest's, JSON, at most 2,048 bytes:
+
+| Message | Fields |
+|---|---|
+| Guest | `tetherwalk`: 1 (this greeting's version), `want`: `info` or `line`, `code`: the last 4 characters (empty without a code), `name` |
+| Host, accepted | `ok`: true; for `info` also `info`: `{room, key, pair, name, game, gname}`, the same fields as discovery's `here` and the join QR |
+| Host, refused | `ok`: false, `why`: `version`, `bad_code`, `not_hosting` or `error`; then it closes |
+
+An `info` connection ends there. After a `line` is accepted, every message is a piece of the TCP stream (at most 32 KB, reliable). The guest's client
+reconnects as on any network: a new local line makes a new `line` connection.
+
+**Who gets in.** Steam proves which account a connection comes from. The host lets in an account that sent the right second half, one it
+invited in this session, or the one its save file remembers. Wrong halves are limited to 5 per account and 60 in all; past that only invited and
+remembered accounts enter. The lobby shows only the first half, so a stranger who finds it still has to guess.
+
+**In the relay.** A tunnelled line reaches the relay from `127.0.0.1`. The relay is told its port first and treats it as a partner's, never as this
+device's own: it needs the room's `key`, does not get the host's seat, and is not offered voice.
+
 ## Server to client
 
 | `t` | Fields | When |

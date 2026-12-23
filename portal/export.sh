@@ -46,6 +46,18 @@ VOICE_TEST=0
 [ "${2:-}" != "--voice-test" ] && [ "${3:-}" != "--voice-test" ] || VOICE_TEST=1
 
 [ -x "$GODOT" ] || { echo "missing Godot: $GODOT (set GODOT)" >&2; exit 1; }
+# Online play through Steam is in the export when sh portal/steam.sh put it in the project (docs/steam.md); PC only
+STEAM=0
+[ ! -f "$P/project/addons/godotsteam/godotsteam.gdextension" ] || STEAM=1
+if [ "$STEAM" = 1 ] && [ "${1:-}" = "--android" ]; then
+  echo "Steam is PC only: run sh portal/steam.sh --remove before the Android export" >&2
+  exit 1
+fi
+steam_exported() { # $1: the export's folder, then the two files that must be next to the executable
+  [ "$STEAM" = 1 ] || return 0
+  for f in "$2" "$3"; do [ -f "$1/$f" ] || { echo "Steam's $f was not exported next to the executable" >&2; exit 1; }; done
+  echo "this build carries Steam: read docs/steam.md, \"Licence\", before you give it to anybody" >&2
+}
 for f in mgba-0.10.5/LICENSE mgba-0.10.5.tar.gz lua-5.4.7/src/lua.h godot-cpp-godot-4.5-stable/LICENSE.md opus-1.6.1/COPYING monocypher-4.0.2/LICENCE.md webrtc-audio-processing-2.1/webrtc/LICENSE webrtc-audio-processing-2.1/webrtc/PATENTS mgba-0.10.5/res/licenses/blip_buf.txt mgba-0.10.5/res/licenses/inih.txt; do
   [ -f "$DEPS/$f" ] || { echo "missing $DEPS/$f: run sh portal/build.sh --fetch" >&2; exit 1; }
 done
@@ -70,6 +82,10 @@ licences() {
   cp "$P/licenses/OFL-AtkinsonHyperlegibleNext.txt" "$1/licenses/OFL-AtkinsonHyperlegibleNext.txt"
   cp "$P/licenses/Apache-2.0.txt" "$1/licenses/Apache-2.0.txt"
   cp "$P/NOTICE.txt" "$1/NOTICE.txt"
+  if [ "$STEAM" = 1 ]; then # only a build that carries Steam names it
+    cp "$P/project/addons/godotsteam/license.md" "$1/licenses/GodotSteam-LICENSE-MIT.txt"
+    printf '\nOnline play through Steam: GodotSteam (MIT, licenses/GodotSteam-LICENSE-MIT.txt), and the Steamworks library steam_api, (c) Valve Corporation,\nproprietary, under the Steamworks SDK Access Agreement. Steam is a trademark of Valve Corporation. See docs/steam.md in the source, "Licence".\n' >>"$1/NOTICE.txt"
+  fi
   for f in mGBA-LICENSE-MPL-2.0.txt blip_buf-LICENSE-LGPL-2.1.txt inih-LICENSE-BSD-3.txt Lua-LICENSE-MIT.txt godot-cpp-LICENSE-MIT.txt Opus-LICENSE-BSD-3.txt Monocypher-LICENCE-BSD-2-or-CC0.txt WebRTC-LICENSE-BSD-3.txt WebRTC-PATENTS.txt Ooura-FFT-LICENSE.txt Godot-LICENSE.txt Pixelify-Sans-OFL.txt OFL-AtkinsonHyperlegibleNext.txt Apache-2.0.txt; do
     [ -s "$1/licenses/$f" ] || { echo "empty licence file: $f" >&2; exit 1; }
   done
@@ -315,6 +331,7 @@ if [ "${1:-}" = "--linux" ]; then
   "$GODOT" --headless --path "$P/project" --export-release "Linux" ../dist/linux/Tetherwalk/Tetherwalk.x86_64 >"$P/dist/export-linux.log" 2>&1 || true
   [ -f "$OUT/Tetherwalk.x86_64" ] || { echo "the export produced no executable; see $P/dist/export-linux.log" >&2; exit 1; }
   [ -f "$OUT/$SO" ] || { echo "the extension .so was not exported next to the executable; see $P/dist/export-linux.log" >&2; exit 1; }
+  steam_exported "$OUT" libgodotsteam.linux.template_release.x86_64.so libsteam_api.so
   chmod +x "$OUT/Tetherwalk.x86_64"
   cp -r "$ROOT/lua" "$OUT/lua"
   rm -rf "$OUT/lua/test"
@@ -347,6 +364,7 @@ mkdir -p "$OUT"
 "$GODOT" --headless --path "$P/project" --export-release "Windows Desktop" ../dist/Tetherwalk/Tetherwalk.exe >"$P/dist/export.log" 2>&1 || true
 [ -f "$OUT/Tetherwalk.exe" ] || { echo "the export produced no executable; see $P/dist/export.log" >&2; exit 1; }
 [ -f "$OUT/$DLL" ] || { echo "the extension DLL was not exported next to the executable; see $P/dist/export.log" >&2; exit 1; }
+steam_exported "$OUT" libgodotsteam.windows.template_release.x86_64.dll steam_api64.dll
 
 # the client: libmgba opens scripts by file path, so lua/ goes next to the executable, not inside the .pck
 cp -r "$ROOT/lua" "$OUT/lua"

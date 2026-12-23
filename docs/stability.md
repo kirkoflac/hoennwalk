@@ -34,6 +34,7 @@ No game or feature is labelled Stable yet.
 | Extreme+, randomizer | Experimental |
 | OBS view, achievements, game controllers, one-window view | Experimental |
 | Voice chat (PC only for now), Android build | Experimental |
+| Online play through Steam (PC, only in a build that [adds it](steam.md)) | Experimental |
 | Online rooms | Not offered |
 
 A label moves up only with evidence of the kind its criteria name, mainly real pairs finishing games on real devices.

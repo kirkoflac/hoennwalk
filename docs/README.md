@@ -4,6 +4,7 @@
 |---|---|
 | [guide.md](guide.md) | Player's guide: install, set up and play |
 | [settings.md](settings.md) | Every setting, what it does and its default |
+| [steam.md](steam.md) | Online play through Steam: how to add it, play, test it, and its licence |
 | [protocol.md](protocol.md) | The network protocol between the two games and the room relay |
 | [feed-api.md](feed-api.md) | The local feed the streaming themes read |
 | [architecture.md](architecture.md) | How the components fit together |

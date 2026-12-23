@@ -246,7 +246,8 @@ func _join_with_code() -> void:
 	_open_join()
 
 # `plan`: a Continue's (JoinGame.continue_plan with the game), whose search finds the host by the pair id instead of a typed code.
-func _open_join(resume := {}, plan := {}) -> void:
+# `lobby`: an accepted Steam invitation ({id, from}), looked up at once.
+func _open_join(resume := {}, plan := {}, lobby := {}) -> void:
 	CrashLog.note("continue" if not plan.is_empty() else "join with a code")
 	shell.lobby.hide()
 	var s := LocalGame.new()
@@ -257,6 +258,7 @@ func _open_join(resume := {}, plan := {}) -> void:
 		s.continue_plan = plan
 	shell.join_screen = s
 	s.my_name = shell.play_ctl._host_name()
+	s.steam = shell.steam_ctl.link
 	s.cannot_play = shell.play_ctl._cannot_play
 	s.prepare_join = _prepare_join
 	var pair: Variant = shell.cfg.get_value("portal", "local_pair", {})
@@ -287,6 +289,8 @@ func _open_join(resume := {}, plan := {}) -> void:
 	shell.add_child(s)
 	if not resume.is_empty():
 		s.resume(resume)
+	if not lobby.is_empty():
+		s._steam.join_lobby(int(lobby.id), str(lobby.from))
 
 # The guest's naming step: the host's game name read-only, the partner's name (the host's profile name suggested). `go` starts the game once both
 # are valid; Back gives the save file the join made up again.

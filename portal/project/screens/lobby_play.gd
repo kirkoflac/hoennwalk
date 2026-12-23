@@ -400,7 +400,10 @@ func _open_local(host := false, cont := {}) -> void:
 			if code != "":
 				shell.hosted[code] = {"game": _game_identity(shell.selected_rom), "name": _host_name(), "pair": pair_id, "gname": gname} # the beacon answers a joiner who types this code, or asks for this pair
 			return code
+		s.steam = shell.steam_ctl.link
+		s.steam_open = func(code: String) -> String: return shell.steam_ctl.open_room(code, slot)
 		s.release_room = func(code: String):
+			shell.steam_ctl.close_room()
 			shell.hosted.erase(code)
 			if shell.relay != null:
 				shell.relay.release_room(code)
